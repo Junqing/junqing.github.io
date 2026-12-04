@@ -89,20 +89,28 @@ const image = (w,h) => 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns="h
         assert.equal(await page.locator('.content-scroll').evaluate(node => node.scrollWidth <= node.clientWidth + 1), true)
       }
       await page.evaluate(() => navigate('photography','gear'))
-      for (const [tab, label, mount] of [[fujiGearTab, 'Fujifilm', 'X'], [omGearTab, 'OM Systems/Olympus', 'M43']]) {
+      for (const [tab, label, system, mount] of [[fujiGearTab, 'Fujifilm', 'fuji', 'X'], [omGearTab, 'OM Systems/Olympus', 'om', 'M43']]) {
         await tab.click()
         const panel = gearPanel(label)
         assert.deepEqual(await panel.locator('.sg-section-title').allTextContents(), ['Cameras', 'Lenses'])
-        const expected = await page.evaluate(mount => [...MY_CAMERAS, ...MY_LENSES].filter(item => item.mount === mount).map(item => item.name), mount)
+        const expected = await page.evaluate(({ system, mount }) => [
+          ...MY_CAMERAS.filter(camera => camera.system === system),
+          ...MY_LENSES.filter(lens => lens.mount === mount),
+        ].map(item => item.name), { system, mount })
         assert.deepEqual(await panel.locator('.gear-name').allTextContents(), expected)
         assert.equal(await page.locator('.content-scroll').evaluate(node => node.scrollWidth <= node.clientWidth + 1), true)
       }
       await page.evaluate(() => navigate('photography','setup'))
-      await page.getByRole('button', { name: 'Fujifilm X-T50', exact: true }).click()
-      assert.equal(await page.locator('.cs-slot-pane').count(), 7)
+      assert.equal(await page.getByRole('button', { name: 'Fujifilm X-T50', exact: true }).count(), 0)
       await page.getByRole('button', { name: 'Fujifilm X-E5', exact: true }).click()
-      assert.equal(await page.locator('.setup-scenario-bank').count(), 7)
+      assert.equal(await page.locator('.setup-recipe-card').count(), 4)
       assert.equal(await page.locator('.setup-fs-card').count(), 3)
+      assert.equal(await page.locator('#setup-cam-pane .fuji-visual').count(), 7)
+      await page.locator('.setup-fs-card[data-fs-slot="FS2"] button').click()
+      assert.equal(await page.locator('#recipe-modal .ctitle').textContent(), 'Reggies Superia')
+      await page.keyboard.press('Escape')
+      await page.getByRole('button', { name: 'Fujifilm X70', exact: true }).click()
+      assert.match(await page.locator('#setup-cam-pane').textContent(), /No custom setup yet/)
       await page.getByRole('button', { name: 'OM System OM-3', exact: true }).click()
       assert.equal(await page.locator('#setup-modes-grid .pfm-card').count(), 5)
       await page.getByRole('button', { name: 'Fujifilm X-M5', exact: true }).click()

@@ -19,20 +19,26 @@ test('Family totals match all data files; Fuji names and OM name/author pairs ar
   }
 })
 
-test('Every X-T50/X-E5 recipe reference resolves in X-Trans V', () => {
+test('Every archived X-T50 and current X-E5 recipe reference resolves in X-Trans V', () => {
   const names = new Set(get('RECIPES_V').map(recipe => recipe.name))
   for (const slot of get('MY_CUSTOM_SLOTS')) {
     if (slot.recipe_name) assert.ok(names.has(slot.recipe_name), slot.recipe_name)
     for (const simulation of slot.simulations || []) if (simulation.recipe_name) assert.ok(names.has(simulation.recipe_name), simulation.recipe_name)
   }
-  for (const slot of get('MY_CUSTOM_SETUPS["Fujifilm X-E5"].filmSlots')) assert.ok(names.has(slot.recipe_name), slot.recipe_name)
+  const setup = get('MY_CUSTOM_SETUPS["Fujifilm X-E5"]')
+  for (const slot of [...setup.recipeSlots, ...setup.filmSlots]) assert.ok(names.has(slot.recipe_name), slot.recipe_name)
 })
 
 test('Every camera and lens belongs to a supported Gear tab', () => {
-  for (const item of get('[...MY_CAMERAS, ...MY_LENSES]')) {
-    assert.ok(['X', 'M43'].includes(item.mount), item.name)
-    const mountSpec = item.specs.find(([label]) => label === 'Mount')
-    if (mountSpec) assert.equal(mountSpec[1], item.mount === 'X' ? 'Fujifilm X' : 'Micro Four Thirds', item.name)
+  const cameras = get('MY_CAMERAS')
+  for (const camera of cameras) {
+    assert.ok(['fuji', 'om'].includes(camera.system), camera.name)
+    const mountSpec = camera.specs.find(([label]) => label === 'Mount')
+    if (mountSpec) assert.equal(mountSpec[1], camera.system === 'fuji' ? 'Fujifilm X' : 'Micro Four Thirds', camera.name)
+  }
+  for (const lens of get('MY_LENSES')) assert.ok(['X', 'M43'].includes(lens.mount), lens.name)
+  for (const name of ['Fujifilm X-E5', 'Fujifilm X70']) {
+    assert.equal(cameras.find(camera => camera.name === name)?.system, 'fuji', name)
   }
 })
 
