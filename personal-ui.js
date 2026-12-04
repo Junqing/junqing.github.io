@@ -286,7 +286,7 @@ function renderGear() {
     return
   }
 
-  function makeSection(title, items, iconDefault, renderCard) {
+  function makeSection(title, items, iconDefault) {
     const sec = document.createElement('div')
     const titleEl = document.createElement('div')
     titleEl.className = 'sg-section-title'
@@ -294,7 +294,7 @@ function renderGear() {
     sec.appendChild(titleEl)
     const cards = document.createElement('div')
     cards.className = 'gear-cards'
-    items.forEach(item => cards.appendChild(renderCard(item, iconDefault)))
+    items.forEach(item => cards.appendChild(makeGearCard(item, iconDefault)))
     sec.appendChild(cards)
     return sec
   }
@@ -305,6 +305,7 @@ function renderGear() {
     if (item.image) {
       const img = document.createElement('img')
       img.className = 'gear-img'
+      img.loading = 'lazy'
       img.src = item.image
       img.alt = item.name
       card.appendChild(img)
@@ -350,46 +351,69 @@ function renderGear() {
     return card
   }
 
-  function makeLensSection(items) {
-    const sec = document.createElement('div')
-    const titleEl = document.createElement('div')
-    titleEl.className = 'sg-section-title'
-    titleEl.textContent = 'Lenses'
-    sec.appendChild(titleEl)
+  const systems = [
+    { key: 'fuji', label: 'Fujifilm', mount: 'X' },
+    { key: 'om', label: 'OM Systems/Olympus', mount: 'M43' },
+  ]
+  const tabBar = document.createElement('div')
+  tabBar.className = 'gear-system-tabs'
+  tabBar.setAttribute('role', 'tablist')
+  tabBar.setAttribute('aria-label', 'Camera systems')
+  container.appendChild(tabBar)
 
-    const mounts = [
-      { key: 'X',   label: 'X-mount' },
-      { key: 'M43', label: 'M43' },
-    ].filter(m => items.some(l => l.mount === m.key))
-
-    const tabBar = document.createElement('div')
-    tabBar.className = 'gear-mount-tabs'
-    const cards = document.createElement('div')
-    cards.className = 'gear-cards'
-
-    function showMount(key) {
-      tabBar.querySelectorAll('.gear-mount-tab').forEach(t => t.classList.toggle('active', t.dataset.mount === key))
-      cards.innerHTML = ''
-      items.filter(l => l.mount === key).forEach(item => cards.appendChild(makeGearCard(item, '🔭')))
-    }
-
-    mounts.forEach(m => {
-      const tab = document.createElement('button')
-      tab.className = 'gear-mount-tab'
-      tab.dataset.mount = m.key
-      tab.textContent = m.label
-      tab.addEventListener('click', () => showMount(m.key))
-      tabBar.appendChild(tab)
+  const tabs = [], panels = []
+  function selectSystem(index) {
+    tabs.forEach((tab, i) => {
+      const selected = i === index
+      tab.classList.toggle('active', selected)
+      tab.setAttribute('aria-selected', String(selected))
+      tab.tabIndex = selected ? 0 : -1
+      panels[i].hidden = !selected
     })
-
-    sec.appendChild(tabBar)
-    sec.appendChild(cards)
-    if (mounts.length) showMount(mounts[0].key)
-    return sec
   }
 
-  if (cameras.length) container.appendChild(makeSection('Cameras', cameras, '📷', makeGearCard))
-  if (lenses.length)  container.appendChild(makeLensSection(lenses))
+  systems.forEach(({ key, label, mount }, index) => {
+    const tab = document.createElement('button')
+    tab.type = 'button'
+    tab.className = 'gear-system-tab'
+    tab.id = 'gear-tab-' + key
+    tab.textContent = label
+    tab.setAttribute('role', 'tab')
+    tab.setAttribute('aria-controls', 'gear-panel-' + key)
+    tab.addEventListener('click', () => selectSystem(index))
+    tab.addEventListener('keydown', event => {
+      let next
+      switch (event.key) {
+        case 'ArrowLeft': next = (index + tabs.length - 1) % tabs.length; break
+        case 'ArrowRight': next = (index + 1) % tabs.length; break
+        case 'Home': next = 0; break
+        case 'End': next = tabs.length - 1; break
+        default: return
+      }
+      event.preventDefault()
+      selectSystem(next)
+      tabs[next].focus()
+    })
+    tabBar.appendChild(tab)
+    tabs.push(tab)
+
+    const panel = document.createElement('div')
+    panel.className = 'gear-system-panel'
+    panel.id = 'gear-panel-' + key
+    panel.setAttribute('role', 'tabpanel')
+    panel.setAttribute('aria-labelledby', tab.id)
+    panel.tabIndex = 0
+    const systemCameras = cameras.filter(camera => camera.system === key)
+    const systemLenses = lenses.filter(lens => lens.mount === mount)
+    if (systemCameras.length) panel.appendChild(makeSection('Cameras', systemCameras, '📷'))
+    if (systemLenses.length) panel.appendChild(makeSection('Lenses', systemLenses, '🔭'))
+    if (!systemCameras.length && !systemLenses.length) {
+      panel.innerHTML = '<div class="empty"><p>No gear listed for this system yet.</p></div>'
+    }
+    container.appendChild(panel)
+    panels.push(panel)
+  })
+  selectSystem(0)
 }
 
 // ══════════════════════════════════════════

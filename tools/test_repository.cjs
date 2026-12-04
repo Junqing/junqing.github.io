@@ -29,6 +29,19 @@ test('Every archived X-T50 and current X-E5 recipe reference resolves in X-Trans
   for (const slot of [...setup.recipeSlots, ...setup.filmSlots]) assert.ok(names.has(slot.recipe_name), slot.recipe_name)
 })
 
+test('Every camera and lens belongs to a supported Gear tab', () => {
+  const cameras = get('MY_CAMERAS')
+  for (const camera of cameras) {
+    assert.ok(['fuji', 'om'].includes(camera.system), camera.name)
+    const mountSpec = camera.specs.find(([label]) => label === 'Mount')
+    if (mountSpec) assert.equal(mountSpec[1], camera.system === 'fuji' ? 'Fujifilm X' : 'Micro Four Thirds', camera.name)
+  }
+  for (const lens of get('MY_LENSES')) assert.ok(['X', 'M43'].includes(lens.mount), lens.name)
+  for (const name of ['Fujifilm X-E5', 'Fujifilm X70']) {
+    assert.equal(cameras.find(camera => camera.name === name)?.system, 'fuji', name)
+  }
+})
+
 test('Gallery counts/references agree and its allowlist contains no private identifiers', () => {
   const albums = get('GALLERY_ALBUMS'), photos = get('GALLERY_PHOTOS')
   for (const album of albums) assert.equal(photos.filter(photo => photo.album === album.id).length, album.count)

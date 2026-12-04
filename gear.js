@@ -14,9 +14,11 @@
 
 
 // ─── YOUR CAMERAS ────────────────────────────────────────────
+// Set system to "fuji" or "om" for the Gear tabs, including fixed-lens bodies.
 const MY_CAMERAS = [
   {
     name: "Fujifilm X-M5",
+    system: "fuji",
     subtitle: "Compact / content creator",
     icon: "📷",
     image: "images/gear/x-m5.jpg",
@@ -33,6 +35,7 @@ const MY_CAMERAS = [
   },
   {
     name: "Fujifilm X-E5",
+    system: "fuji",
     subtitle: "High-resolution rangefinder-style primary body",
     icon: "📷",
     image: "images/gear/x-e5.jpg",
@@ -51,6 +54,7 @@ const MY_CAMERAS = [
   },
   {
     name: "Fujifilm X70",
+    system: "fuji",
     subtitle: "Fixed-lens wide-angle pocket camera · 28mm equiv.",
     icon: "📷",
     image: "images/gear/x70.jpg",
@@ -69,6 +73,7 @@ const MY_CAMERAS = [
   },
   {
     name: "Olympus PEN-F",
+    system: "om",
     subtitle: "Retro-styled M43 body",
     icon: "📷",
     image: "images/gear/pen-f.jpg",
@@ -86,6 +91,7 @@ const MY_CAMERAS = [
   },
   {
     name: "OM System OM-3",
+    system: "om",
     subtitle: "Weather-sealed creative / computational M43 body",
     icon: "📷",
     image: "images/gear/om-3.jpg",
