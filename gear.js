@@ -14,9 +14,11 @@
 
 
 // ─── YOUR CAMERAS ────────────────────────────────────────────
+// Gear tabs group cameras and lenses by mount: "X" or "M43".
 const MY_CAMERAS = [
   {
     name: "Fujifilm X-M5",
+    mount: "X",
     subtitle: "Compact / content creator",
     icon: "📷",
     image: "images/gear/x-m5.jpg",
@@ -33,6 +35,7 @@ const MY_CAMERAS = [
   },
   {
     name: "Fujifilm X-T50",
+    mount: "X",
     subtitle: "High-resolution primary body",
     icon: "📷",
     image: "images/gear/x-t50.jpg",
@@ -49,6 +52,7 @@ const MY_CAMERAS = [
   },
   {
     name: "Olympus PEN-F",
+    mount: "M43",
     subtitle: "Retro-styled M43 body",
     icon: "📷",
     image: "images/gear/pen-f.jpg",
@@ -66,6 +70,7 @@ const MY_CAMERAS = [
   },
   {
     name: "OM System OM-3",
+    mount: "M43",
     subtitle: "Weather-sealed creative / computational M43 body",
     icon: "📷",
     image: "images/gear/om-3.jpg",

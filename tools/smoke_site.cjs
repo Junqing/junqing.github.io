@@ -70,10 +70,31 @@ const image = (w,h) => 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns="h
     assert.match(await page.locator('#grid').getAttribute('class'), /cheatsheet/)
     await page.getByRole('button', { name: 'Visual recipe cards' }).click()
     await page.locator('#clear-btn').click()
+    await page.evaluate(() => navigate('photography','gear'))
+    const fujiGearTab = page.getByRole('tab', { name: 'Fujifilm', exact: true })
+    const omGearTab = page.getByRole('tab', { name: 'OM Systems/Olympus', exact: true })
+    const gearPanel = tab => page.getByRole('tabpanel', { name: tab, exact: true })
+    assert.equal(await fujiGearTab.getAttribute('aria-selected'), 'true')
+    await fujiGearTab.focus()
+    await page.keyboard.press('ArrowRight')
+    assert.equal(await omGearTab.getAttribute('aria-selected'), 'true')
+    assert.equal(await omGearTab.evaluate(tab => tab === document.activeElement), true)
+    assert.equal(await gearPanel('Fujifilm').count(), 0)
+    await page.keyboard.press('Home')
+    assert.equal(await fujiGearTab.getAttribute('aria-selected'), 'true')
     for (const width of [1440,768,390,320]) {
       await page.setViewportSize({ width, height: 900 })
       for (const view of ['gallery','gear','setup','notes','learn']) {
         await page.evaluate(view => navigate('photography',view), view)
+        assert.equal(await page.locator('.content-scroll').evaluate(node => node.scrollWidth <= node.clientWidth + 1), true)
+      }
+      await page.evaluate(() => navigate('photography','gear'))
+      for (const [tab, label, mount] of [[fujiGearTab, 'Fujifilm', 'X'], [omGearTab, 'OM Systems/Olympus', 'M43']]) {
+        await tab.click()
+        const panel = gearPanel(label)
+        assert.deepEqual(await panel.locator('.sg-section-title').allTextContents(), ['Cameras', 'Lenses'])
+        const expected = await page.evaluate(mount => [...MY_CAMERAS, ...MY_LENSES].filter(item => item.mount === mount).map(item => item.name), mount)
+        assert.deepEqual(await panel.locator('.gear-name').allTextContents(), expected)
         assert.equal(await page.locator('.content-scroll').evaluate(node => node.scrollWidth <= node.clientWidth + 1), true)
       }
       await page.evaluate(() => navigate('photography','setup'))

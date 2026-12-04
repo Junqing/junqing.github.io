@@ -28,6 +28,14 @@ test('Every X-T50/X-E5 recipe reference resolves in X-Trans V', () => {
   for (const slot of get('MY_CUSTOM_SETUPS["Fujifilm X-E5"].filmSlots')) assert.ok(names.has(slot.recipe_name), slot.recipe_name)
 })
 
+test('Every camera and lens belongs to a supported Gear tab', () => {
+  for (const item of get('[...MY_CAMERAS, ...MY_LENSES]')) {
+    assert.ok(['X', 'M43'].includes(item.mount), item.name)
+    const mountSpec = item.specs.find(([label]) => label === 'Mount')
+    if (mountSpec) assert.equal(mountSpec[1], item.mount === 'X' ? 'Fujifilm X' : 'Micro Four Thirds', item.name)
+  }
+})
+
 test('Gallery counts/references agree and its allowlist contains no private identifiers', () => {
   const albums = get('GALLERY_ALBUMS'), photos = get('GALLERY_PHOTOS')
   for (const album of albums) assert.equal(photos.filter(photo => photo.album === album.id).length, album.count)

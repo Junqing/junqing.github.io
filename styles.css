@@ -292,7 +292,8 @@ main{display:flex;flex:1;min-height:0}
 .sg-preset.neu{border-color:var(--text3);color:var(--text3)}
 
 /* ─── My Gear ─── */
-.gear-grid{display:flex;flex-direction:column;gap:32px;padding-bottom:40px}
+.gear-grid{display:flex;flex-direction:column;gap:20px;padding-bottom:40px}
+.gear-system-panel>div+div{margin-top:32px}
 .gear-cards{display:grid}
 .gear-card{background:var(--surf);border:1px solid var(--border);border-radius:var(--r2);overflow:hidden;display:flex;flex-direction:column}
 .gear-card-head{display:flex;align-items:flex-start;gap:12px}
@@ -302,9 +303,8 @@ main{display:flex;flex:1;min-height:0}
 .gear-notes{color:var(--text2);margin-top:8px;padding-top:8px;border-top:1px solid var(--border)}
 .gear-img{width:100%;object-position:center;display:block}
 .gear-img-credit{font-size:9.5px;color:var(--text2);opacity:.65;padding:3px 16px 0;text-align:right}
-.gear-mount-tabs{display:flex;gap:6px;margin-bottom:14px}
-.gear-mount-tab{padding:6px 14px;font-size:12px;font-weight:600;border-radius:var(--r);border:1px solid var(--border);background:var(--surf2);color:var(--text2);cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background .12s,border-color .12s}
-.gear-mount-tab.active{background:var(--accent2);border-color:var(--accent2);color:#000}
+.gear-system-tabs{display:flex;flex-wrap:wrap;gap:6px}
+.gear-system-tab{padding:6px 14px;font-size:12px;font-weight:600;border-radius:var(--r);border:1px solid var(--border);background:var(--surf2);color:var(--text2);cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background .12s,border-color .12s}
 .mr-detail-row{display:flex;align-items:center;gap:5px}
 .mr-detail-label{font-size:11px;color:var(--text2);font-weight:600;width:24px;flex-shrink:0}
 .mr-detail-val{font-size:12px;color:var(--text)}
@@ -659,7 +659,7 @@ body {font-family:ui-sans-serif,-apple-system,BlinkMacSystemFont,"Segoe UI",sans
 button,input,select{font-family:inherit}
 button{font-size:inherit}
 button,a,input,select,summary{-webkit-tap-highlight-color:transparent}
-button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:4px}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible,.gear-system-panel:focus-visible{outline:2px solid var(--accent);outline-offset:4px}
 [hidden]{display:none!important}
 a:hover{text-decoration:none}
 .app{height:100dvh}
@@ -709,7 +709,7 @@ body[data-site-section="home"] .content-sticky{display:none}
 .inner-subtabs{position:sticky;top:0;margin:0 0 18px;padding:0 0 12px;background:var(--bg);gap:8px}
 .inner-subtab{min-height:40px;border-radius:99px;padding:8px 14px;background:var(--surf);font-size:12px}
 .inner-pane{padding-top:0}
-.inner-subtab.on,.chip.on,.cs-subtab.active,.gear-mount-tab.active,.cmp-subtab.on,.exp-toggle-btn.on,.cword.on{background:var(--accent);color:var(--bg);border-color:var(--accent)}
+.inner-subtab.on,.chip.on,.cs-subtab.active,.gear-system-tab.active,.cmp-subtab.on,.exp-toggle-btn.on,.cword.on{background:var(--accent);color:var(--bg);border-color:var(--accent)}
 
 /* A calmer filter rail; the existing collapse/mobile overlay behavior is kept. */
 .sidebar{width:252px;background:var(--bg);border-color:var(--border)}
@@ -816,7 +816,7 @@ body[data-site-section="home"] .content-sticky{display:none}
 .gear-sub{font-size:12px}
 .gear-notes{font-size:12px;font-style:normal;line-height:1.8}
 .sg-section-title{font-size:11px;letter-spacing:.13em;margin-bottom:20px}
-.gear-mount-tab,.cs-subtab{min-height:44px}
+.gear-system-tab,.cs-subtab{min-height:44px}
 .cs-subtabs{gap:8px;padding:3px 0 14px;margin-bottom:16px}
 #setup-cam-tabs .cs-subtab{min-width:128px;padding:12px 16px}
 #setup-cam-tabs .cs-subtab-name{font-size:12px;max-width:none;white-space:normal;line-height:1.4;color:var(--text2)}
