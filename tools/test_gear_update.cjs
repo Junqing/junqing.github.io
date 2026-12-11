@@ -118,20 +118,20 @@ test('Missing graph helper or recipe data does not blank the assigned slots', ()
   assert.match(pane.querySelector('#setup-fs-grid').children.at(-1).innerHTML, /Recipe data is unavailable/)
 })
 
-test('Draft X-M5 and X70 setups resolve in their own sensor families and stay marked as guesses', () => {
+test('X-M5 (confirmed) and X70 (draft) setups resolve in their own sensor families', () => {
   const context = load()
   for (const file of ['recipes-iv.js', 'recipes-ii.js']) vm.runInContext(fs.readFileSync(path.join(root, file), 'utf8'), context)
   context.RECIPE_POOLS = { V: get(context, 'RECIPES_V'), IV: get(context, 'RECIPES_IV'), II: get(context, 'RECIPES_II') }
   const setups = get(context, 'MY_CUSTOM_SETUPS')
-  for (const [camera, family, count] of [['Fujifilm X-M5', 'IV', 4], ['Fujifilm X70', 'II', 7]]) {
+  for (const [camera, family, count, draft] of [['Fujifilm X-M5', 'IV', 4, false], ['Fujifilm X70', 'II', 7, true]]) {
     const setup = setups[camera]
     assert.equal(setup.type, 'fuji-recipes')
     assert.equal(setup.recipe_family, family)
     assert.equal(setup.recipeSlots.length, count)
-    assert.ok(setup.draft_note, camera)
+    assert.equal(Boolean(setup.draft_note), draft, camera)
     for (const slot of setup.recipeSlots) {
       assert.ok(context.customSlotRecipe(slot.recipe_name, family), camera + ' ' + slot.recipe_name)
-      assert.equal(slot.guess, true, camera + ' ' + slot.id)
+      assert.equal(Boolean(slot.guess), draft, camera + ' ' + slot.id)
     }
   }
   assert.deepEqual(Array.from(setups['Fujifilm X-M5'].filmSims, fs => fs.id), ['FS1', 'FS2', 'FS3'])

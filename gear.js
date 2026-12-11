@@ -991,19 +991,16 @@ const MY_CUSTOM_SETUPS = {
       },
     ],
   },
-  // DRAFT — suggested by Claude from the published X-Trans IV catalogue to
-  // mirror the X-E5 looks. Every slot carries guess: true until Jin confirms
-  // what is actually saved on the camera; delete guess/draft_note when real.
+  // X-Trans IV counterparts of the X-E5 looks, confirmed by Jin (Dec 2026).
   "Fujifilm X-M5": {
     type: "fuji-recipes",
     recipe_family: "IV",
-    draft_note: "These X-M5 assignments are a suggested first version, not a record of what is saved on my camera yet. Slots marked “Draft guess” will be replaced with my real settings.",
     intro: "My X-M5 setup: four color and monochrome looks in the C1–C4 mode-dial positions, chosen as the X-Trans IV counterparts of the X-E5 looks, plus three film-simulation assignments on the FS1–FS3 dial positions.",
     control_note: "C1–C4 sit on the mode dial, so recalling a look also selects that custom shooting mode. There is no IBIS: with an unstabilized lens, keep shutter speeds faster than on the X-E5. ISO and exposure compensation below are recipe guidance, not a record of saved exposure settings.",
     labels: {
       guide: "X-M5 custom mode and film-dial checks",
       banks: "C1–C4 · Mode-Dial Custom Settings",
-      banks_desc: "Suggested C1–C4 assignments. Published X-Trans IV settings are shown as the recipe reference.",
+      banks_desc: "My C1–C4 assignments, in order. Published X-Trans IV settings are shown as the recipe reference.",
       fs: "FS1–FS3 · Film Simulation Dial",
       fs_desc: "On the X-M5 these positions store a film simulation (and filter) only, not a full recipe. Grain, Color Chrome, WB and tone still come from the current settings or the active C mode.",
     },
@@ -1018,41 +1015,44 @@ const MY_CUSTOM_SETUPS = {
       ["X-M5: image quality / custom settings", "https://fujifilm-dsc.com/en-int/manual/x-m5/menu_shooting/image_quality_setting/"],
     ],
     recipeSlots: [
-      { id: "C1", recipe_name: "Reggie's Portra", guess: true, role: "Everyday color / people / Auto WB — the X-Trans IV original of the X-E5’s FS1" },
-      { id: "C2", recipe_name: "Kodachrome 64", guess: true, role: "Classic slide-film color / sunny travel scenes — X-Trans IV version of the X-E5’s C2" },
-      { id: "C3", recipe_name: "Kodak Gold v2", guess: true, role: "Warm nostalgic color / sunny daylight — X-Trans IV stand-in for the X-E5’s Kodak Gold 200" },
-      { id: "C4", recipe_name: "Kodak Tri-X 400", guess: true, role: "Gritty monochrome / street / documentary — matches the X-E5’s FS3" },
+      { id: "C1", recipe_name: "Reggie's Portra", role: "Everyday color / people / Auto WB — the X-Trans IV original of the X-E5’s FS1" },
+      { id: "C2", recipe_name: "Kodachrome 64", role: "Classic slide-film color / sunny travel scenes — X-Trans IV version of the X-E5’s C2" },
+      { id: "C3", recipe_name: "Kodak Gold v2", role: "Warm nostalgic color / sunny daylight — X-Trans IV stand-in for the X-E5’s Kodak Gold 200" },
+      { id: "C4", recipe_name: "Kodak Tri-X 400", role: "Gritty monochrome / street / documentary — matches the X-E5’s FS3" },
     ],
     filmSims: [
-      { id: "FS1", film_sim: "Classic Chrome", guess: true, role: "Quick switch to the Kodak-style base most C looks use" },
-      { id: "FS2", film_sim: "Classic Negative", guess: true, role: "Moodier Superia-style color" },
-      { id: "FS3", film_sim: "Eterna", guess: true, role: "Soft, low-saturation cinematic look" },
+      { id: "FS1", film_sim: "Classic Chrome", role: "Quick switch to the Kodak-style base most C looks use" },
+      { id: "FS2", film_sim: "Classic Negative", role: "Moodier Superia-style color" },
+      { id: "FS3", film_sim: "Eterna", role: "Soft, low-saturation cinematic look" },
     ],
   },
-  // DRAFT — X-Trans II recipes, mostly the X70-specific ones in the catalogue.
-  // X-Trans II has no Grain, Color Chrome or Clarity; banks store ISO, DR,
-  // film sim, WB, color, sharpness, highlight/shadow tone and NR.
+  // DRAFT — Jin runs FujiMod (unofficial SD-card firmware) on the X70, which
+  // adds a recipe LIBRARY with FAVORITES pinned to C1–C7, extra film sims
+  // (Classic Neg., Nostalgic Neg., Reala Ace, Eterna…), grain, Color Chrome
+  // and Clarity. The slots below are stock X-Trans II placeholders until Jin
+  // shares the real FAVORITES list.
   "Fujifilm X70": {
     type: "fuji-recipes",
     recipe_family: "II",
-    draft_note: "These X70 assignments are a suggested first version, not a record of what is saved on my camera yet. Slots marked “Draft guess” will be replaced with my real settings.",
-    intro: "My X70 setup: seven X-Trans II recipes in the custom-settings banks, most of them written specifically for the X70. A 28mm pocket camera for street and everyday scenes, so the set leans on daylight color with one night look and one monochrome.",
-    control_note: "Custom banks are recalled from the shooting menu (SELECT CUSTOM SETTING), not a dial. They store image settings only; aperture, shutter and focus stay where you set them. No IBIS, so keep handheld speeds around 1/60 s or faster at 28mm equivalent.",
+    draft_note: "This X70 runs FujiMod, so its real favourites may use film simulations and effects the stock X70 lacks. The slots below are placeholder X-Trans II recipes until I list my actual C1–C7 favourites.",
+    intro: "My X70 runs FujiMod, an unofficial firmware that loads from the SD card. It adds a recipe library with seven FAVORITES pinned to C1–C7, extra film simulations such as Classic Neg., Nostalgic Neg., Reala Ace and Eterna, plus grain, Color Chrome and Clarity controls.",
+    control_note: "FAVORITES change image settings only; aperture, shutter and focus stay where you set them. No IBIS, so keep handheld speeds around 1/60 s or faster at 28mm equivalent. FujiMod is unofficial: keep a backup of the camera’s calibration data and expect behaviour to change between builds.",
     labels: {
-      guide: "X70 custom-setting save and recall checks",
-      banks: "Custom Settings Banks",
-      banks_desc: "Suggested bank assignments. Published X-Trans II settings are shown as the recipe reference.",
+      guide: "FujiMod recipe library and FAVORITES checks",
+      banks: "C1–C7 · FujiMod FAVORITES",
+      banks_desc: "Recipes pinned to C1–C7. Published X-Trans II settings are shown as the recipe reference.",
     },
     instructions: [
-      "Set up each look, then open the shooting menu → EDIT/SAVE CUSTOM SETTING, choose a bank and SAVE CURRENT SETTINGS (or edit the bank’s ISO, DR, film simulation, WB, color, sharpness, highlight/shadow tone and NR directly).",
-      "Recall a bank with SELECT CUSTOM SETTING. Assigning it to a function button or the Q menu makes switching faster.",
-      "White balance shift is saved with the bank. Several X70 recipes deliberately use an unusual WB preset (Underwater, Incandescent, Fluorescent) to keep each look on its own setting.",
-      "Base ISO is 200: DR200 needs at least ISO 400 and DR400 at least ISO 800.",
-      "Check how many banks your firmware offers and recall each one after saving to confirm it took.",
+      "Recipes live on the SD card. Open EDIT/SAVE CUSTOM SETTING → LIBRARY to browse them by name, film simulation or author, and FAVORITES for the seven pinned to C1–C7.",
+      "SAVE ALL writes the current settings into the selected recipe. Turn AUTO-UPDATE CURRENT off if you don’t want shooting changes to overwrite a recipe.",
+      "Grain, Color Chrome, Clarity, D Range Priority and FujiMod’s other effects can be stored per recipe or kept global. Decide this per setting so a favourite always recalls the same look.",
+      "Hidden film simulations (Monochrome, ACROS, Sepia) can be shown again under HIDE FILMS if a recipe needs them. Card films installed from the SD card appear alongside the built-in ones.",
+      "Base ISO is 200: DR200 needs at least ISO 400 and DR400 at least ISO 800. RECIPE IN EXIF records the recipe name in each photo, which helps when sorting later.",
     ],
     sources: [
-      ["X70: EDIT/SAVE CUSTOM SETTING", "https://fujifilm-dsc.com/en/manual/x70/menu_shooting/edit-save_custom_setting/"],
-      ["X70: SELECT CUSTOM SETTING", "https://app.fujifilm-dsc.com/en/manual/x70/menu_shooting/select_custom_setting/index.html"],
+      ["FujiMod manual", "https://fujimod.com/docs/manual/"],
+      ["FujiMod: custom settings & recipes", "https://fujimod.com/docs/manual/edit-save-custom-setting/"],
+      ["FujiMod: film simulations", "https://fujimod.com/docs/manual/film-simulation/"],
     ],
     recipeSlots: [
       { id: "C1", recipe_name: "Classic Kodak Chrome", guess: true, role: "Everyday street color / Auto WB — written on the X70" },
