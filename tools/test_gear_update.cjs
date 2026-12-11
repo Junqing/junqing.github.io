@@ -47,7 +47,7 @@ test('Only owned cameras appear in My Setup; X-E5 records C1-C4 and FS1-FS3', ()
   const context = load()
   const setups = get(context, 'MY_CUSTOM_SETUPS')
   assert.deepEqual(Object.keys(setups).sort(), Array.from(get(context, 'MY_CAMERAS'), camera => camera.name).sort())
-  assert.equal(setups['Fujifilm X70'].type, 'empty')
+  assert.equal(setups['Fujifilm X70'].type, 'fuji-recipes')
   assert.equal(get(context, 'activeSetupCamera'), 'Fujifilm X-E5')
   const setup = setups['Fujifilm X-E5']
   assert.equal(setup.type, 'fuji-recipes')
@@ -116,4 +116,40 @@ test('Missing graph helper or recipe data does not blank the assigned slots', ()
   context.customSlotRecipe = () => null
   context.renderSetupCameraPane('Fujifilm X-E5')
   assert.match(pane.querySelector('#setup-fs-grid').children.at(-1).innerHTML, /Recipe data is unavailable/)
+})
+
+test('Draft X-M5 and X70 setups resolve in their own sensor families and stay marked as guesses', () => {
+  const context = load()
+  for (const file of ['recipes-iv.js', 'recipes-ii.js']) vm.runInContext(fs.readFileSync(path.join(root, file), 'utf8'), context)
+  context.RECIPE_POOLS = { V: get(context, 'RECIPES_V'), IV: get(context, 'RECIPES_IV'), II: get(context, 'RECIPES_II') }
+  const setups = get(context, 'MY_CUSTOM_SETUPS')
+  for (const [camera, family, count] of [['Fujifilm X-M5', 'IV', 4], ['Fujifilm X70', 'II', 7]]) {
+    const setup = setups[camera]
+    assert.equal(setup.type, 'fuji-recipes')
+    assert.equal(setup.recipe_family, family)
+    assert.equal(setup.recipeSlots.length, count)
+    assert.ok(setup.draft_note, camera)
+    for (const slot of setup.recipeSlots) {
+      assert.ok(context.customSlotRecipe(slot.recipe_name, family), camera + ' ' + slot.recipe_name)
+      assert.equal(slot.guess, true, camera + ' ' + slot.id)
+    }
+  }
+  assert.deepEqual(Array.from(setups['Fujifilm X-M5'].filmSims, fs => fs.id), ['FS1', 'FS2', 'FS3'])
+})
+
+test('X70 renders its own labels and opens recipes in X-Trans II', () => {
+  const { context, pane } = renderingContext()
+  vm.runInContext(fs.readFileSync(path.join(root, 'recipes-ii.js'), 'utf8'), context)
+  context.RECIPE_POOLS = { V: get(context, 'RECIPES_V'), II: get(context, 'RECIPES_II') }
+  context.fujiImageQualitySettings = recipe => [['Film Sim', recipe.film_simulation]]
+  const opened = []
+  context.openRecipeModal = (...args) => opened.push(args)
+  context.renderSetupCameraPane('Fujifilm X70')
+  assert.match(pane.innerHTML, /Draft:/)
+  assert.equal(/X-E5 recipe registration|FS1–FS3/.test(pane.innerHTML), false)
+  const cards = pane.querySelector('#setup-recipes-grid').children
+  assert.equal(cards.length, 7)
+  assert.match(cards[0].innerHTML, /Draft guess/)
+  cards[0].querySelector('button').handler()
+  assert.deepEqual(opened[0], ['Classic Kodak Chrome', 'II'])
 })

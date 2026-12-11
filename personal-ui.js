@@ -421,8 +421,9 @@ function renderGear() {
 // ══════════════════════════════════════════
 // X-E5 recipes (and archived X-T50 slots) belong to X-Trans V,
 // regardless of the current Camera Settings family.
-function customSlotRecipe(name) {
-  const pool = typeof RECIPE_POOLS !== 'undefined' ? RECIPE_POOLS.V || [] : typeof RECIPES_V !== 'undefined' ? RECIPES_V : []
+function customSlotRecipe(name, family = 'V') {
+  const fallback = family === 'V' && typeof RECIPES_V !== 'undefined' ? RECIPES_V : []
+  const pool = typeof RECIPE_POOLS !== 'undefined' ? RECIPE_POOLS[family] || fallback : fallback
   return pool.find(recipe => recipe.name === name) || null
 }
 
@@ -791,33 +792,56 @@ function makeSetupModeCard(mode, open = false) {
   return card
 }
 
+// One renderer for every Fuji body whose banks point at catalogue recipes.
+// recipe_family picks the sensor dataset (X-E5 = V, X-M5 = IV, X70 = II);
+// labels default to the X-E5 wording so existing setups need no extra fields.
 function renderFujiRecipeSetup(pane, setup) {
+  const family = setup.recipe_family || 'V'
+  if (typeof RECIPE_POOLS !== 'undefined' && !RECIPE_POOLS[family] && family !== 'V' && typeof loadGen === 'function') {
+    pane.innerHTML = '<div class="empty"><p>Loading X-Trans ' + family + ' recipe data…</p></div>'
+    loadGen(family).then(() => { if (pane.isConnected !== false) renderFujiRecipeSetup(pane, setup) })
+      .catch(() => { pane.innerHTML = '<div class="empty"><p>Recipe data could not be loaded. Reload the page to try again.</p></div>' })
+    return
+  }
+  const labels = Object.assign({
+    guide: 'X-E5 recipe registration and recall checks',
+    banks: 'C1–C4 · Custom Recipe Banks',
+    banks_desc: 'My four C-bank assignments, in order. Published X-Trans V settings are shown as a recipe reference.',
+    fs: 'FS1–FS3 · Recipe Dial',
+    fs_desc: 'Full image-quality recipes with FS RECIPE enabled. ISO, exposure compensation and physical exposure/focus controls are separate shooting decisions.',
+  }, setup.labels || {})
+  const draftBadge = '<span class="setup-draft-badge" title="Suggested by Claude, not yet confirmed">Draft guess</span>'
   pane.innerHTML = `
+    ${setup.draft_note ? `<div class="learn-callout setup-draft-note"><strong>Draft:</strong> ${setup.draft_note}</div>` : ''}
     <div class="pfm-consistency">${setup.intro}</div>
     <div class="learn-callout setup-control-note"><strong>Recall &amp; exposure:</strong> ${setup.control_note}</div>
-    <details class="setup-guide"><summary>X-E5 recipe registration and recall checks</summary>
+    <details class="setup-guide"><summary>${labels.guide}</summary>
       <ol>${setup.instructions.map(text => `<li>${text}</li>`).join('')}</ol>
       <div class="learn-sources">${setup.sources.map(([label, url]) => `<a href="${url}" target="_blank" rel="noopener noreferrer">${label} ↗</a>`).join('')}</div>
     </details>
-    <section><div class="sec-title">C1–C4 · Custom Recipe Banks</div>
-      <p class="sec-desc">My four C-bank assignments, in order. Published X-Trans V settings are shown as a recipe reference.</p>
+    <section><div class="sec-title">${labels.banks}</div>
+      <p class="sec-desc">${labels.banks_desc}</p>
       <div class="pfm-grid setup-fs-grid" id="setup-recipes-grid"></div>
     </section>
-    <section><div class="sec-title">FS1–FS3 · Recipe Dial</div>
-      <p class="sec-desc">Full image-quality recipes with FS RECIPE enabled. ISO, exposure compensation and physical exposure/focus controls are separate shooting decisions.</p>
+    ${setup.filmSlots?.length ? `<section><div class="sec-title">${labels.fs}</div>
+      <p class="sec-desc">${labels.fs_desc}</p>
       <div class="pfm-grid setup-fs-grid" id="setup-fs-grid"></div>
-    </section>`
+    </section>` : ''}
+    ${setup.filmSims?.length ? `<section><div class="sec-title">${labels.fs}</div>
+      <p class="sec-desc">${labels.fs_desc}</p>
+      <table class="stbl setup-fs-sims"><tbody>${setup.filmSims.map(fs => `<tr><td>${fs.id}</td><td>${fs.film_sim}${fs.guess ? ' ' + draftBadge : ''}<br><span class="setup-fs-sim-role">${fs.role}</span></td></tr>`).join('')}</tbody></table>
+    </section>` : ''}`
   function renderSlots(selector, slots, isFilmDial) {
     const grid = pane.querySelector(selector)
     slots.forEach(slot => {
-      const recipe = customSlotRecipe(slot.recipe_name)
+      const recipe = customSlotRecipe(slot.recipe_name, family)
       const card = document.createElement('article')
       card.className = 'pfm-card ' + (isFilmDial ? 'setup-fs-card' : 'setup-recipe-card')
       card.dataset.setupSlot = slot.id
       if (isFilmDial) card.dataset.fsSlot = slot.id
-      const heading = `<div class="pfm-head"><span class="pfm-slot">${slot.id}</span><span class="pfm-name">${slot.display_name || slot.recipe_name}</span></div>`
+      const heading = `<div class="pfm-head"><span class="pfm-slot">${slot.id}</span><span class="pfm-name">${slot.display_name || slot.recipe_name}</span>${slot.guess ? draftBadge : ''}</div>`
       if (!recipe || typeof fujiImageQualitySettings !== 'function') {
-        card.innerHTML = heading + '<p>Recipe data is unavailable. Reload the page to load the X-Trans V settings.</p>'
+        card.innerHTML = heading + '<p>Recipe data is unavailable. Reload the page to load the X-Trans ' + family + ' settings.</p>'
         grid.appendChild(card)
         return
       }
@@ -835,12 +859,12 @@ function renderFujiRecipeSetup(pane, setup) {
         <div class="setup-recipe-guidance"><strong>Field guidance — ISO &amp; exposure</strong><p>${iso}</p><p>${exposure}</p></div>
         ${slot.notes?.length ? `<ul class="pfm-list">${slot.notes.map(text => `<li>${text}</li>`).join('')}</ul>` : ''}
         <div class="setup-fs-actions"><button type="button">View recipe details →</button><a href="${recipe.source_url}" target="_blank" rel="noopener noreferrer">Recipe source ↗</a>${slot.extra_source_url ? `<a href="${slot.extra_source_url}" target="_blank" rel="noopener noreferrer">X-Trans V note ↗</a>` : ''}</div>`
-      card.querySelector('button').addEventListener('click', () => openRecipeModal(slot.recipe_name, 'V'))
+      card.querySelector('button').addEventListener('click', () => openRecipeModal(slot.recipe_name, family))
       grid.appendChild(card)
     })
   }
   renderSlots('#setup-recipes-grid', setup.recipeSlots, false)
-  renderSlots('#setup-fs-grid', setup.filmSlots, true)
+  if (setup.filmSlots?.length) renderSlots('#setup-fs-grid', setup.filmSlots, true)
 }
 
 let scenariosBuilt = false
