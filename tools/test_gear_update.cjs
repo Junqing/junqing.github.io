@@ -146,6 +146,8 @@ test('X70 renders its own labels and opens recipes in X-Trans II', () => {
   context.openRecipeModal = (...args) => opened.push(args)
   context.renderSetupCameraPane('Fujifilm X70')
   assert.match(pane.innerHTML, /Draft:/)
+  assert.match(pane.innerHTML, /What FujiMod adds to the X70/)
+  assert.match(pane.innerHTML, /Classic Neg\./)
   assert.equal(/X-E5 recipe registration|FS1–FS3/.test(pane.innerHTML), false)
   const cards = pane.querySelector('#setup-recipes-grid').children
   assert.equal(cards.length, 7)

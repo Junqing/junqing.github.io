@@ -819,6 +819,10 @@ function renderFujiRecipeSetup(pane, setup) {
       <ol>${setup.instructions.map(text => `<li>${text}</li>`).join('')}</ol>
       <div class="learn-sources">${setup.sources.map(([label, url]) => `<a href="${url}" target="_blank" rel="noopener noreferrer">${label} ↗</a>`).join('')}</div>
     </details>
+    ${setup.features?.length ? `<section class="setup-features"><div class="sec-title">${labels.features || 'Extra features'}</div>
+      ${labels.features_desc ? `<p class="sec-desc">${labels.features_desc}</p>` : ''}
+      <div class="pfm-grid">${setup.features.map(group => `<article class="pfm-card"><div class="pfm-head"><span class="pfm-name">${group.title}</span></div><ul class="pfm-list">${group.items.map(item => `<li>${item}</li>`).join('')}</ul></article>`).join('')}</div>
+    </section>` : ''}
     <section><div class="sec-title">${labels.banks}</div>
       <p class="sec-desc">${labels.banks_desc}</p>
       <div class="pfm-grid setup-fs-grid" id="setup-recipes-grid"></div>

@@ -1041,6 +1041,8 @@ const MY_CUSTOM_SETUPS = {
       guide: "FujiMod recipe library and FAVORITES checks",
       banks: "C1–C7 · FujiMod FAVORITES",
       banks_desc: "Recipes pinned to C1–C7. Published X-Trans II settings are shown as the recipe reference.",
+      features: "What FujiMod adds to the X70",
+      features_desc: "A reminder of what this X70 can do beyond the stock firmware, taken from the FujiMod manual (December 2026). FujiMod is still in active development, so features and menu names may change between builds.",
     },
     instructions: [
       "Recipes live on the SD card. Open EDIT/SAVE CUSTOM SETTING → LIBRARY to browse them by name, film simulation or author, and FAVORITES for the seven pinned to C1–C7.",
@@ -1048,6 +1050,43 @@ const MY_CUSTOM_SETUPS = {
       "Grain, Color Chrome, Clarity, D Range Priority and FujiMod’s other effects can be stored per recipe or kept global. Decide this per setting so a favourite always recalls the same look.",
       "Hidden film simulations (Monochrome, ACROS, Sepia) can be shown again under HIDE FILMS if a recipe needs them. Card films installed from the SD card appear alongside the built-in ones.",
       "Base ISO is 200: DR200 needs at least ISO 400 and DR400 at least ISO 800. RECIPE IN EXIF records the recipe name in each photo, which helps when sorting later.",
+    ],
+    features: [
+      { title: "Film simulations", items: [
+        "New built-in sims: Classic Neg., Nostalgic Neg., Reala Ace, Eterna/Cinema, Eterna Bleach Bypass and Neutral.",
+        "Card films: install extra simulations from the SD card; HIDE FILMS shows or hides any of them (Monochrome, ACROS and Sepia are hidden by default).",
+        "EDIT/SAVE FILM SIMULATION: create and tweak your own film simulations.",
+        "FILM SIMULATION BKT: pick three sims to record from each shot.",
+      ] },
+      { title: "Recipes", items: [
+        "A recipe LIBRARY on the SD card, browsable by name, film sim or author, with seven FAVORITES pinned to C1–C7.",
+        "Per-setting choice of whether Grain, Color Chrome, Clarity, Halation, Light Leaks, D Range Priority, Borders, Negative and Date Stamp belong to the recipe or stay global.",
+        "RECIPE IN EXIF writes the recipe name into each photo. Recipes can also be shared by QR code.",
+        "CUSTOM SETTINGS BKT records several looks at once; DISPOSABLE shoots a fixed-length “roll”.",
+      ] },
+      { title: "Image quality controls", items: [
+        "GRAIN EFFECT: Off / Weak / Strong, Small or Large, with selectable texture.",
+        "CLARITY: −5 to +5. Color Chrome and selectable noise reduction are also added.",
+        "TONE CURVE with half steps (±0.5, ±1.5) for highlights and shadows, plus D RANGE PRIORITY (Auto / Weak / Strong).",
+        "White balance shift, an ULTRA FINE JPEG quality and in-camera RAW CONVERSION.",
+      ] },
+      { title: "Film effects", items: [
+        "Halation: Weak to Ultra, warm / neutral / red, three sizes.",
+        "Light leaks (Subtle / Strong; warm, red or rainbow) with an Expired option for faded blacks and a colour cast.",
+        "Film borders (35mm negative, 35mm slide, instant, thin black, 35-to-120) burned into the JPEG.",
+        "Negative mode (orange-base colour negative) and an orange-LED style date stamp.",
+      ] },
+      { title: "Shooting", items: [
+        "More aspect ratios, including a 65:24 panoramic crop, with framing guides and a choice of surround view.",
+        "HIGHLIGHT metering, snap focus and smarter AF-S that retries before falling back to contrast detection.",
+        "Digital teleconverter, SOFTWARE ND (averaged long exposure) and an INTERVAL TIMER.",
+      ] },
+      { title: "Video, controls & system", items: [
+        "F-Log recording, anamorphic desqueeze and clean HDMI output.",
+        "Button/dial reassignment, HUD layout, menu style, overlay opacity and touch menus.",
+        "Date-named folders, custom SD card names, power management and in-camera update checks.",
+        "Boots from the SD card rather than replacing the firmware; remove the battery to return to stock. Back up the camera’s internal data first.",
+      ] },
     ],
     sources: [
       ["FujiMod manual", "https://fujimod.com/docs/manual/"],
