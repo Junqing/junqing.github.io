@@ -143,7 +143,7 @@ test('X-E5 lists confirmed recipe banks instead of the old scenario suggestions'
   assert.deepEqual(Array.from(setup.filmSlots, slot => slot.recipe_name), ["Reggie's Portra", 'Reggies Superia', 'Kodak Tri-X 400'])
   assert.equal(setup.modes, undefined)
   assert.equal(setup.autoIso, undefined, 'Do not invent saved exposure profiles')
-  assert.equal(vm.runInContext('MY_CUSTOM_SETUPS["Fujifilm X-M5"].type', context), 'empty')
+  assert.equal(vm.runInContext('MY_CUSTOM_SETUPS["Fujifilm X-M5"].recipe_family', context), 'IV')
   assert.equal(vm.runInContext('MY_CUSTOM_SETUPS["Fujifilm X-T50"]', context), undefined)
 })
 

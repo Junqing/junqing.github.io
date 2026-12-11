@@ -831,6 +831,11 @@ body[data-site-section="home"] .content-sticky{display:none}
 .pfm-role{font-size:12px;line-height:1.7;font-style:normal}
 /* X-E5 separates scenario banks, physical controls, and FS recipe memories. */
 .setup-control-note{font-size:13px;line-height:1.8;margin:16px 0}
+.setup-draft-note{font-size:13px;line-height:1.8;margin:0 0 16px;border-left-color:#c58a1a}
+.setup-draft-badge{display:inline-block;margin-left:auto;padding:1px 7px;border:1px dashed #c58a1a;border-radius:999px;color:#a06c0c;font-size:10px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;white-space:nowrap}
+.setup-fs-sims td:first-child{font-weight:600;white-space:nowrap;vertical-align:top}
+.setup-fs-sim-role{color:var(--text3);font-size:12px}
+.setup-features .pfm-grid{margin-bottom:24px}
 .setup-workflow{display:flex;align-items:center;gap:16px;padding:18px;border:1px solid var(--border);border-radius:var(--r2);background:var(--surf);margin:18px 0}
 .setup-workflow>span:not([aria-hidden]){flex:1;font-size:11px;color:var(--text2)}
 .setup-workflow strong{display:block;font-size:13px;color:var(--accent);margin-bottom:4px}
