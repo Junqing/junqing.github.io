@@ -117,7 +117,8 @@ and `fujiImageQualitySettings()` from the X-Trans V pool.
 - Physical controls remain manual. C banks can include FS-dial settings:
   verify recalls rather than assuming complete independence.
 - Only owned cameras have My Setup tabs, with X-E5 selected initially.
-  X70 and X-M5 have empty placeholders. OM profiles remain separate and unchanged;
+  X-M5 shows confirmed dial and recipe assignments. X70 describes the author's
+  FujiMod favourites and features. OM profiles remain separate and unchanged;
   OM-3's numerical setup is still clearly a suggested starter.
 - `MY_CUSTOM_SLOTS` and the wedding case remain archived in `gear.js` and
   are not rendered. They are not current X-E5 assignments.

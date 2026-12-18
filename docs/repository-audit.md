@@ -68,10 +68,10 @@
 
 ## Pending approval / scope limits
 
-`AGENTS.md` has 15 stale/incomplete sections identified by the update-harness
-workflow. That instruction file is left unchanged by this sweep pending the
-requested confirmation. Its old preview/load-order descriptions must not be
-used as current production instructions; use `docs/site-design.md` meanwhile.
+`AGENTS.md` has since been rewritten to match the current code (retired
+`refreshed.html` preview, V-only eager loading with lazy families, removed
+`corr-data.js`, `site-ui.js`/`styles.css`, X-E5 setup and archived X-T50 slots).
+`docs/site-design.md` remains the production design/deployment reference.
 
 The sweep validates committed recipe data and references; it does not claim to
 have externally resynchronized every publisher recipe. The site still depends

@@ -673,6 +673,7 @@ const MY_CUSTOM_SLOTS = [
 // "fuji-recipes" cameras list confirmed C-bank and FS recipe assignments (X-E5).
 // Recipe settings come from recipes-v.js, not duplicated personal settings tables.
 // "om-dial" cameras render shooting modes + creative color/mono profiles via buildOmVisual().
+// "fuji-recipes" also covers X-M5 (recipe_family "IV") and X70 ("II").
 // "empty" cameras show a placeholder until the user fills in real data.
 const MY_CUSTOM_SETUPS = {
   "Fujifilm X-E5": {
@@ -990,8 +991,118 @@ const MY_CUSTOM_SETUPS = {
       },
     ],
   },
-  "Fujifilm X-M5": { type: "empty" },
-  "Fujifilm X70": { type: "empty" },
+  // X-Trans IV counterparts of the X-E5 looks, confirmed by Jin (Dec 2026).
+  "Fujifilm X-M5": {
+    type: "fuji-recipes",
+    recipe_family: "IV",
+    intro: "My X-M5 setup: four color and monochrome looks in the C1–C4 mode-dial positions, chosen as the X-Trans IV counterparts of the X-E5 looks, plus three film-simulation assignments on the FS1–FS3 dial positions.",
+    control_note: "C1–C4 sit on the mode dial, so recalling a look also selects that custom shooting mode. There is no IBIS: with an unstabilized lens, keep shutter speeds faster than on the X-E5. ISO and exposure compensation below are recipe guidance, not a record of saved exposure settings.",
+    labels: {
+      guide: "X-M5 custom mode and film-dial checks",
+      banks: "C1–C4 · Mode-Dial Custom Settings",
+      banks_desc: "My C1–C4 assignments, in order. Published X-Trans IV settings are shown as the recipe reference.",
+      fs: "FS1–FS3 · Film Simulation Dial",
+      fs_desc: "On the X-M5 these positions store a film simulation (and filter) only, not a full recipe. Grain, Color Chrome, WB and tone still come from the current settings or the active C mode.",
+    },
+    instructions: [
+      "Build each look under IMAGE QUALITY SETTING, then save it with EDIT/SAVE CUSTOM SETTING into C1–C4. Recall it by turning the mode dial to C1–C4.",
+      "Use CUSTOM MODE SETTING to decide what each C position stores for shooting mode, and check AUTO UPDATE CUSTOM SETTING: Disable prevents accidental edits from overwriting a bank.",
+      "Under FILM SIMULATION DIAL SETTING, assign FS1–FS3. Turning the film dial changes the simulation on top of whatever else is active, so check how the dial interacts with a recalled C mode before relying on it.",
+      "Keep D RANGE PRIORITY Off so the recipes’ DR and tone settings stay available. Use JPEG rather than HEIF for the published Clarity values.",
+      "Base ISO is 160: DR200 needs at least ISO 320 and DR400 at least ISO 640. Nonzero Clarity adds a short processing pause after each shot.",
+    ],
+    sources: [
+      ["X-M5: image quality / custom settings", "https://fujifilm-dsc.com/en-int/manual/x-m5/menu_shooting/image_quality_setting/"],
+    ],
+    recipeSlots: [
+      { id: "C1", recipe_name: "Reggie's Portra", role: "Everyday color / people / Auto WB — the X-Trans IV original of the X-E5’s FS1" },
+      { id: "C2", recipe_name: "Kodachrome 64", role: "Classic slide-film color / sunny travel scenes — X-Trans IV version of the X-E5’s C2" },
+      { id: "C3", recipe_name: "Kodak Gold v2", role: "Warm nostalgic color / sunny daylight — X-Trans IV stand-in for the X-E5’s Kodak Gold 200" },
+      { id: "C4", recipe_name: "Kodak Tri-X 400", role: "Gritty monochrome / street / documentary — matches the X-E5’s FS3" },
+    ],
+    filmSims: [
+      { id: "FS1", film_sim: "Classic Chrome", role: "Quick switch to the Kodak-style base most C looks use" },
+      { id: "FS2", film_sim: "Classic Negative", role: "Moodier Superia-style color" },
+      { id: "FS3", film_sim: "Eterna", role: "Soft, low-saturation cinematic look" },
+    ],
+  },
+  // DRAFT — Jin runs FujiMod (unofficial SD-card firmware) on the X70, which
+  // adds a recipe LIBRARY with FAVORITES pinned to C1–C7, extra film sims
+  // (Classic Neg., Nostalgic Neg., Reala Ace, Eterna…), grain, Color Chrome
+  // and Clarity. The slots below are stock X-Trans II placeholders until Jin
+  // shares the real FAVORITES list.
+  "Fujifilm X70": {
+    type: "fuji-recipes",
+    recipe_family: "II",
+    draft_note: "This X70 runs FujiMod, so its real favourites may use film simulations and effects the stock X70 lacks. The slots below are placeholder X-Trans II recipes until I list my actual C1–C7 favourites.",
+    intro: "My X70 runs FujiMod, an unofficial firmware that loads from the SD card. It adds a recipe library with seven FAVORITES pinned to C1–C7, extra film simulations such as Classic Neg., Nostalgic Neg., Reala Ace and Eterna, plus grain, Color Chrome and Clarity controls.",
+    control_note: "FAVORITES change image settings only; aperture, shutter and focus stay where you set them. No IBIS, so keep handheld speeds around 1/60 s or faster at 28mm equivalent. FujiMod is unofficial: keep a backup of the camera’s calibration data and expect behaviour to change between builds.",
+    labels: {
+      guide: "FujiMod recipe library and FAVORITES checks",
+      banks: "C1–C7 · FujiMod FAVORITES",
+      banks_desc: "Recipes pinned to C1–C7. Published X-Trans II settings are shown as the recipe reference.",
+      features: "What FujiMod adds to the X70",
+      features_desc: "A reminder of what this X70 can do beyond the stock firmware, taken from the FujiMod manual (December 2026). FujiMod is still in active development, so features and menu names may change between builds.",
+    },
+    instructions: [
+      "Recipes live on the SD card. Open EDIT/SAVE CUSTOM SETTING → LIBRARY to browse them by name, film simulation or author, and FAVORITES for the seven pinned to C1–C7.",
+      "SAVE ALL writes the current settings into the selected recipe. Turn AUTO-UPDATE CURRENT off if you don’t want shooting changes to overwrite a recipe.",
+      "Grain, Color Chrome, Clarity, D Range Priority and FujiMod’s other effects can be stored per recipe or kept global. Decide this per setting so a favourite always recalls the same look.",
+      "Hidden film simulations (Monochrome, ACROS, Sepia) can be shown again under HIDE FILMS if a recipe needs them. Card films installed from the SD card appear alongside the built-in ones.",
+      "Base ISO is 200: DR200 needs at least ISO 400 and DR400 at least ISO 800. RECIPE IN EXIF records the recipe name in each photo, which helps when sorting later.",
+    ],
+    features: [
+      { title: "Film simulations", items: [
+        "New built-in sims: Classic Neg., Nostalgic Neg., Reala Ace, Eterna/Cinema, Eterna Bleach Bypass and Neutral.",
+        "Card films: install extra simulations from the SD card; HIDE FILMS shows or hides any of them (Monochrome, ACROS and Sepia are hidden by default).",
+        "EDIT/SAVE FILM SIMULATION: create and tweak your own film simulations.",
+        "FILM SIMULATION BKT: pick three sims to record from each shot.",
+      ] },
+      { title: "Recipes", items: [
+        "A recipe LIBRARY on the SD card, browsable by name, film sim or author, with seven FAVORITES pinned to C1–C7.",
+        "Per-setting choice of whether Grain, Color Chrome, Clarity, Halation, Light Leaks, D Range Priority, Borders, Negative and Date Stamp belong to the recipe or stay global.",
+        "RECIPE IN EXIF writes the recipe name into each photo. Recipes can also be shared by QR code.",
+        "CUSTOM SETTINGS BKT records several looks at once; DISPOSABLE shoots a fixed-length “roll”.",
+      ] },
+      { title: "Image quality controls", items: [
+        "GRAIN EFFECT: Off / Weak / Strong, Small or Large, with selectable texture.",
+        "CLARITY: −5 to +5. Color Chrome and selectable noise reduction are also added.",
+        "TONE CURVE with half steps (±0.5, ±1.5) for highlights and shadows, plus D RANGE PRIORITY (Auto / Weak / Strong).",
+        "White balance shift, an ULTRA FINE JPEG quality and in-camera RAW CONVERSION.",
+      ] },
+      { title: "Film effects", items: [
+        "Halation: Weak to Ultra, warm / neutral / red, three sizes.",
+        "Light leaks (Subtle / Strong; warm, red or rainbow) with an Expired option for faded blacks and a colour cast.",
+        "Film borders (35mm negative, 35mm slide, instant, thin black, 35-to-120) burned into the JPEG.",
+        "Negative mode (orange-base colour negative) and an orange-LED style date stamp.",
+      ] },
+      { title: "Shooting", items: [
+        "More aspect ratios, including a 65:24 panoramic crop, with framing guides and a choice of surround view.",
+        "HIGHLIGHT metering, snap focus and smarter AF-S that retries before falling back to contrast detection.",
+        "Digital teleconverter, SOFTWARE ND (averaged long exposure) and an INTERVAL TIMER.",
+      ] },
+      { title: "Video, controls & system", items: [
+        "F-Log recording, anamorphic desqueeze and clean HDMI output.",
+        "Button/dial reassignment, HUD layout, menu style, overlay opacity and touch menus.",
+        "Date-named folders, custom SD card names, power management and in-camera update checks.",
+        "Boots from the SD card rather than replacing the firmware; remove the battery to return to stock. Back up the camera’s internal data first.",
+      ] },
+    ],
+    sources: [
+      ["FujiMod manual", "https://fujimod.com/docs/manual/"],
+      ["FujiMod: custom settings & recipes", "https://fujimod.com/docs/manual/edit-save-custom-setting/"],
+      ["FujiMod: film simulations", "https://fujimod.com/docs/manual/film-simulation/"],
+    ],
+    recipeSlots: [
+      { id: "C1", recipe_name: "Classic Kodak Chrome", guess: true, role: "Everyday street color / Auto WB — written on the X70" },
+      { id: "C2", recipe_name: "Kodak Color Negative", guess: true, role: "Warm Portra-style negative / people / daylight" },
+      { id: "C3", recipe_name: "Kodachrome 64 (X-Trans II)", guess: true, role: "Slide-film color for sunny travel, like the X-E5’s C2" },
+      { id: "C4", recipe_name: "Fujichrome Slide", guess: true, role: "Vibrant but restrained Provia slide look" },
+      { id: "C5", recipe_name: "Pro Film", guess: true, role: "Soft negative look for bright sun" },
+      { id: "C6", recipe_name: "CineStill 800T", guess: true, role: "After dark / artificial light" },
+      { id: "C7", recipe_name: "Monochrome Red", guess: true, role: "Dramatic black and white / skies and architecture" },
+    ],
+  },
 };
 
 
