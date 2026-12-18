@@ -1042,7 +1042,29 @@ function renderLearn() {
     if (topic.scenarios) renderExposureScenarios(disclosure, topic.scenarios)
     if (topic.demo === 'multiple-exposure') initMultiExposureDemo(disclosure)
     if (topic.demo === 'metering') initMeteringDemo(disclosure)
+    if (topic.demo === 'composition') initCompositionDemo(disclosure)
   })
+}
+
+function initCompositionDemo(topic) {
+  const demo = topic.querySelector('[data-composition-demo]')
+  if (!demo) return
+  const frame = demo.querySelector('[data-composition-frame]')
+  const guide = demo.querySelector('[data-composition-guide]')
+  const scene = demo.querySelector('[data-composition-scene]')
+  const grid = demo.querySelector('[data-composition-grid]')
+  const caption = demo.querySelector('[data-composition-caption]')
+  const updateFrame = () => {
+    const { viewBox, alt, tip } = COMPOSITION_FRAMES[frame.value]
+    scene.setAttribute('viewBox', viewBox.join(' '))
+    scene.setAttribute('aria-label', alt)
+    caption.textContent = tip
+  }
+  const updateGrid = () => { grid.toggleAttribute('hidden', !guide.checked) }
+  frame.addEventListener('change', updateFrame)
+  guide.addEventListener('change', updateGrid)
+  updateFrame()
+  updateGrid()
 }
 
 // Author-edited teaching suggestions, separate from MY_CUSTOM_SETUPS and both

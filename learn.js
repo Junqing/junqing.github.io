@@ -404,7 +404,109 @@ const LEARN_TOPICS = [
       },
     ],
   },
+  {
+    id: 'composition',
+    title: 'Composition: Direct the Eye',
+    subtitle: 'Use viewpoint, edges, and space to make the subject clear. Try four framings of the same scene.',
+    tags: ['Composition', 'Street', 'Visual exercise'],
+    demo: 'composition',
+    body: `
+      <section class="learn-section">
+        <h3>Decide what the photograph is about</h3>
+        <p>Before choosing a grid or focal length, name what you want someone to notice first. A cyclist passing through the city, the rhythm of an archway, and the light on the pavement could all be good pictures of the same moment. Each needs a different frame.</p>
+        <ol class="learn-steps">
+          <li><strong>Choose a viewpoint.</strong> Step sideways to separate overlapping subjects. Try a lower or higher viewpoint to change what sits behind them. Zooming from one spot changes framing; moving the camera changes perspective and the overlap of near and far objects.</li>
+          <li><strong>Give the subject a clear shape.</strong> Look for a clean patch behind a face, pay attention to bright objects competing for the eye, and use paths or shadows only when they lead somewhere useful.</li>
+          <li><strong>Check the edges, then time the frame.</strong> Scan the corners for bright slivers, accidental crops, and lines that just touch the subject. If the scene is already arranged, wait for a gesture or a gap rather than trying to fix everything by cropping.</li>
+        </ol>
+      </section>
+
+      <section class="learn-section">
+        <h3>Same scene, four framings</h3>
+        <p>Compare how much of the setting each frame keeps and where your eye goes first. These are crops of one illustration, not changes in camera position or perspective.</p>
+        <div class="learn-demo" data-composition-demo>
+          <div class="learn-controls">
+            <label>Framing <select data-composition-frame>
+              <option value="wide">Wide · tell the story of the place</option>
+              <option value="center">Centred · use the architecture</option>
+              <option value="thirds">Off-centre · leave room ahead</option>
+              <option value="tight">Tight · isolate the cyclist</option>
+            </select></label>
+            <label class="composition-grid-toggle"><input type="checkbox" data-composition-guide> Show thirds grid</label>
+          </div>
+          <figure class="composition-study">
+            <div class="composition-frame">
+              <svg viewBox="0 0 480 320" data-composition-scene role="img" aria-label="Wide view of a cyclist under a harbour arch, with water and a bright sign at the edges.">
+                <rect width="480" height="320" fill="#e1c49f"/>
+                <path d="M0 0h480v150H0z" fill="#a9bcc0"/>
+                <path d="M0 105l62-16 32 9 57-20 52 17 67-10 74 20 68-25 68 25v55H0z" fill="#7d9290"/>
+                <path d="M0 141h480v58H0z" fill="#748e90"/>
+                <path d="M0 156h84m-64 10h33m310-8h115m-86 14h56" fill="none" stroke="#c4cdba" stroke-width="2" opacity=".65"/>
+                <path d="M122 78l98-27 98 27v124H122z" fill="#bc805f"/>
+                <path d="M118 81l102-30 102 30M128 87h184" fill="none" stroke="#815651" stroke-width="5"/>
+                <path d="M162 200v-48a58 58 0 0 1 116 0v48z" fill="#e8d3ad"/>
+                <path d="M162 199v-47a58 58 0 0 1 116 0v47m-127 0v-47a69 69 0 0 1 138 0v47" fill="none" stroke="#965d4d" stroke-width="3"/>
+                <path d="M133 108h14v24h-14zM293 108h14v24h-14z" fill="#665d5a"/>
+                <path d="M213 91h14v14h-14zM152 143h13m105 0h16m-106-37-9-10m89 10 9-10" stroke="#815651" stroke-width="2" fill="none"/>
+                <path d="M0 181l480 10v129H0z" fill="#a99883"/>
+                <path d="M154 184l131 3 150 133H0z" fill="#cab79d"/>
+                <path d="M154 184L0 310m285-123 150 133M110 221l215 3m-259 29 297 5M27 293l371 4" stroke="#86796f" stroke-width="2" opacity=".75" fill="none"/>
+                <path d="M0 184L91 183 0 243zM313 187l167 4v43z" fill="#695f62" opacity=".6"/>
+                <path d="M0 205l32-15h50l-22 23H0zM0 214h60v37H0z" fill="#7d6b69"/>
+                <path d="M435 139v77m34-77v77" stroke="#55484b" stroke-width="4"/>
+                <path d="M425 132h53v40h-53z" fill="#f4d275" stroke="#715748" stroke-width="3"/>
+                <path d="M434 145h35m-31 13h23" stroke="#a25449" stroke-width="4"/>
+                <ellipse cx="222" cy="202" rx="47" ry="5" fill="#665458" opacity=".26"/>
+                <g fill="none" stroke="#333b42" stroke-width="3"><circle cx="197" cy="185" r="14"/><circle cx="243" cy="185" r="14"/><path d="M197 185l12-20 14 20h-26l23-15h17l6 15m-6-15-5-12h7m-30 7-4-6h-5"/></g>
+                <path d="M223 139l-13 17 7 10 8 9-2 11m-7-30 10 4 11-1" fill="none" stroke="#373e4b" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M223 139l-13 17 7 7" fill="none" stroke="#b4483c" stroke-width="10" stroke-linecap="round"/>
+                <circle cx="229" cy="130" r="6" fill="#ac795d"/><path d="M223 128q4-10 12-1l-12 3z" fill="#38434b"/>
+              </svg>
+              <svg class="composition-grid" viewBox="0 0 300 200" preserveAspectRatio="none" data-composition-grid hidden aria-hidden="true">
+                <path d="M100 0v200m100-200v200M0 66.67h300M0 133.33h300" vector-effect="non-scaling-stroke"/>
+              </svg>
+            </div>
+            <figcaption class="learn-demo-explanation" data-composition-caption aria-live="polite">Wide: The arch and harbour give the rider context, but the bright sign also catches the eye.</figcaption>
+          </figure>
+          <p class="learn-small">The thirds grid is a reference, not a scorecard. Turn it off and see if the frame still feels right.</p>
+        </div>
+      </section>
+
+      <section class="learn-section">
+        <h3>Try this on your next walk</h3>
+        <p>Use one focal length and make three versions of one scene: a wide frame that tells us where we are, a frame that uses the strongest line or shape, and a tight frame with only the detail that matters. Move your feet between attempts. Review them as small thumbnails first: what do you see first, and did you mean for it to be first?</p>
+        <div class="learn-mode-grid">
+          <article class="learn-mode-card"><h4>Street</h4><p>Choose a background first and wait for a person to cross a clear patch. Leave space in the direction of movement if it helps the frame, or use a tight edge to create tension deliberately.</p></article>
+          <article class="learn-mode-card"><h4>Portrait</h4><p>Move a little sideways to remove a pole or bright window behind the head. Compare breathing room in the direction of the gaze with a centred, direct portrait.</p></article>
+          <article class="learn-mode-card"><h4>Landscape</h4><p>Shift the horizon toward the part that needs less attention. Centre it when a reflection or symmetry is the point. Keep a foreground element only if it adds depth or leads the eye into the scene.</p></article>
+        </div>
+      </section>`,
+  },
 ]
+
+// All windows keep a 3:2 aspect ratio. Coordinates are in the SVG scene.
+const COMPOSITION_FRAMES = {
+  wide: {
+    viewBox: [0, 0, 480, 320],
+    alt: 'Wide view of a cyclist under a harbour arch, with water and a bright sign at the edges.',
+    tip: 'Wide: The arch and harbour give the rider context, but the bright sign also catches the eye.',
+  },
+  center: {
+    viewBox: [70, 45, 300, 200],
+    alt: 'The cyclist is centred beneath the arch, with the paving lines leading inward.',
+    tip: 'Centred: The arch frames the rider and the paving pulls the eye inward. Symmetry can matter more than thirds.',
+  },
+  thirds: {
+    viewBox: [120, 61, 300, 200],
+    alt: 'The cyclist sits near the left third with open space ahead on the right.',
+    tip: 'Off-centre: The rider has room to travel to the right. The picture feels less formal, but the arch no longer anchors the middle.',
+  },
+  tight: {
+    viewBox: [130, 90, 180, 120],
+    alt: 'Close crop of the cyclist and paving, with less of the harbour visible.',
+    tip: 'Tight: The rider is easier to see immediately. You lose the wider harbour context: decide if that is a gain or a cost.',
+  },
+}
 
 // Linear-light tone values for a deliberately simple metering lesson.
 // These are invented teaching scenes, not measurements from photographs.
