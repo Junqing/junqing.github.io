@@ -17,6 +17,7 @@ const image = (w,h) => 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns="h
     page.on('response', response => { if (response.url().startsWith(base) && response.status() >= 400) missing.push(response.url()) })
     await page.goto(base)
     assert.equal(await page.locator('#grid .card').count(), 0, 'Home should not build unvisited recipe cards')
+    assert.match(await page.locator('.site-index-card[href="#/photography/learn"]').textContent(), /5 learning topics/)
     assert.equal(requests.some(url => /recipes-(iv|iii|ii|i|om)\.js/.test(url)), false, 'Only V data should load at startup')
     const families = await page.evaluate(() => RECIPE_FAMILIES.map(({ id, count }) => ({ id, count })))
     for (const family of families) {
@@ -84,7 +85,7 @@ const image = (w,h) => 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns="h
     assert.equal(await fujiGearTab.getAttribute('aria-selected'), 'true')
     for (const width of [1440,768,390,320]) {
       await page.setViewportSize({ width, height: 900 })
-      for (const view of ['gallery','gear','setup','notes','learn']) {
+      for (const view of ['gallery','gear','setup','learn']) {
         await page.evaluate(view => navigate('photography',view), view)
         assert.equal(await page.locator('.content-scroll').evaluate(node => node.scrollWidth <= node.clientWidth + 1), true)
       }
@@ -116,8 +117,35 @@ const image = (w,h) => 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns="h
       await page.getByRole('button', { name: 'Fujifilm X-M5', exact: true }).click()
       assert.match(await page.locator('#setup-cam-pane').textContent(), /No custom setup yet/)
     }
-    await page.evaluate(() => navigate('photography','learn'))
-    assert.equal(await page.locator('.learn-topic').count(), 3)
+    // At 320px, the old Notes bookmark opens Learn. Test both guides there.
+    await page.evaluate(() => { location.hash = '#/photography/notes' })
+    await page.waitForURL('**/#/photography/learn')
+    assert.equal(await page.locator('[data-view="notes"]').count(), 0)
+    assert.equal(await page.locator('#learn-body > .learn-topic').count(), 5)
+    const fujiGuide = page.locator('#learn-body > #learn-fuji')
+    const omGuide = page.locator('#learn-body > #learn-om')
+    for (const guide of [fujiGuide, omGuide]) {
+      await guide.locator('summary').focus()
+      await page.keyboard.press('Enter')
+      assert.equal(await guide.evaluate(node => node.open), true)
+      assert.equal(await guide.locator('.field-scene svg').count(), 8)
+      await guide.getByRole('button', { name: 'Reset to neutral' }).click()
+      const tonePath = guide.locator('[data-tone-path]')
+      const neutral = await tonePath.getAttribute('d')
+      await guide.getByRole('slider', { name: 'Shadows' }).focus()
+      await page.keyboard.press('ArrowRight')
+      assert.match(await guide.locator('[data-tone-description]').textContent(), guide === fujiGuide ? /Shadows: darker/ : /Shadows: lifted/)
+      assert.notEqual(await tonePath.getAttribute('d'), neutral)
+    }
+    assert.equal(await fujiGuide.getByRole('slider', { name: 'Midtones' }).count(), 0)
+    await omGuide.getByRole('slider', { name: 'Midtones' }).focus()
+    await page.keyboard.press('ArrowRight')
+    assert.match(await omGuide.locator('[data-tone-description]').textContent(), /Midtones: brighter/)
+    await omGuide.getByRole('button', { name: 'Reset to neutral' }).click()
+    assert.match(await omGuide.locator('[data-tone-description]').textContent(), /Highlights: unchanged. Shadows: unchanged. Midtones: unchanged/)
+    assert.match(await fujiGuide.locator('[data-tone-description]').textContent(), /Shadows: darker/)
+    assert.ok(await page.locator('#learn-body [id]').evaluateAll(nodes => nodes.length === new Set(nodes.map(node => node.id)).size))
+    assert.equal(await page.locator('.content-scroll').evaluate(node => node.scrollWidth <= node.clientWidth + 1), true)
     await page.locator('[data-blend-background]').selectOption('textured')
     await page.locator('[data-blend-mode]').selectOption('bright')
     await page.locator('#learn-metering > summary').click()

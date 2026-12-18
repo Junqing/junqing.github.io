@@ -4,7 +4,7 @@ This file provides repository guidance to Pi and other coding agents working in 
 
 ## Overview
 
-This is **Jin's personal homepage**, a GitHub Pages site with no build process. It has three top-level sections: **Home** (a landing page introducing the author), **Photography** (Jin's own gallery, gear, custom camera setup, shooting notes, and learning guides), and **Camera Settings** (a recipe explorer for two distinct camera recipe families — **Fujifilm X-Trans** film simulation recipes and **OM System/Olympus** color-wheel recipes from om-recipes.com). Photography and the recipe explorer are two facets of one site, not two products bolted together — see `docs/superpowers/specs/2026-08-12-layout-reorg-design.md` for the rationale.
+This is **Jin's personal homepage**, a GitHub Pages site with no build process. It has three top-level sections: **Home** (a landing page introducing the author), **Photography** (Jin's own gallery, gear, custom camera setup, and learning guides), and **Camera Settings** (a recipe explorer for two distinct camera recipe families — **Fujifilm X-Trans** film simulation recipes and **OM System/Olympus** color-wheel recipes from om-recipes.com). Photography and the recipe explorer are two facets of one site, not two products bolted together — see `docs/superpowers/specs/2026-08-12-layout-reorg-design.md` for the rationale.
 
 The shell lives in `index.html` (served at the site root by GitHub Pages), which loads four hand-written JS modules (`nav.js`, `recipes-ui.js`, `personal-ui.js`, `om-analysis.js`) plus data files: recipe data in per-generation/family files (`recipes-v.js`, `recipes-om.js`, etc.), personal gear/setup data in `gear.js`, gallery data in `gallery.js`, and author-edited learning topics in `learn.js`.
 
@@ -36,7 +36,7 @@ The existing `index.html` remains the default site. `refreshed.html` is a separa
 
 - **`nav.js`** — owns navigation state (`NAV`) and routing. The only place that knows "where am I". Loaded last because it calls into both realms below.
 - **`recipes-ui.js`** — the Camera Settings realm: recipe grid, keywords, insights, explore, compare, sidebar facets, and the `S`/`T`/`C` filter-and-tool state.
-- **`personal-ui.js`** — the Photography realm: gallery, gear, custom setup, scenario notes, and Learn topic rendering (including the interactive multiple-exposure illustration).
+- **`personal-ui.js`** — the Photography realm: gallery, gear, custom setup, and Learn topic rendering (including the interactive multiple-exposure illustration).
 - **`om-analysis.js`** — OM-specific analysis (unchanged by the layout reorg; see its own section below).
 
 Current script load order in `index.html`:
@@ -125,7 +125,7 @@ Top-level navigation is driven entirely by `NAV` (`nav.js`), not by DOM inspecti
 | Section | `data-section` | Views (`data-view`) | Subviews (`data-subview`) | Render function(s) |
 |---|---|---|---|---|
 | Home | `home` | — (landing only) | — | `renderHome()` (`nav.js`) |
-| Photography | `photography` | Gallery (`gallery`), Gear (`gear`), My Setup (`setup`), Notes (`notes`), Learn (`learn`) | — | `renderGallery()`, `renderGear()`, `renderMyCustomSetup()`, `renderScenarios()`, `renderLearn()` (all `personal-ui.js`, except `renderMyCustomSetup`'s OM delegate `buildOmVisual()` which is in `recipes-ui.js`) |
+| Photography | `photography` | Gallery (`gallery`), Gear (`gear`), My Setup (`setup`), Learn (`learn`) | — | `renderGallery()`, `renderGear()`, `renderMyCustomSetup()`, `renderLearn()` (all `personal-ui.js`, except `renderMyCustomSetup`'s OM delegate `buildOmVisual()` which is in `recipes-ui.js`) |
 | Camera Settings | `camera` | Recipes (`recipes`), Insights (`insights`), Explore (`explore`), Compare (`compare`) | Recipes: list (default)/keywords; Insights: settings (default)/directions/correlations | `renderGrid()`/`renderClouds()`, `renderSettingsGuide()`/`renderDirections()`/`renderCorrelations()`, `initExplore()`, `initCompare()`/`renderCompare()` (all `recipes-ui.js`) |
 
 The family picker (`<select id="gen-select">`) lives inside Camera Settings' view-tabs bar only — it has no meaning in Photography or Home, so it is scoped there rather than shown globally.
@@ -146,8 +146,7 @@ Navigation is hash-based, owned entirely by `nav.js`. There is no `pushState`-ba
 #/photography/gallery       Photography ▸ Gallery
 #/photography/gear          Photography ▸ Gear
 #/photography/setup         Photography ▸ My Setup
-#/photography/notes         Photography ▸ Notes
-#/photography/learn         Photography ▸ Learn
+#/photography/learn         Photography ▸ Learn (also accepts old #/photography/notes bookmarks)
 #/camera                    Camera Settings (defaults to Recipes, current family)
 #/camera/recipes            Camera Settings ▸ Recipes
 #/camera/insights           Camera Settings ▸ Insights
@@ -275,9 +274,10 @@ recipe card.
 - `renderCustomSlots()` — renders `MY_CUSTOM_SLOTS` with a C1–C7 sub-tab bar; one pane visible at a time.
 - `renderGear()` — reads `MY_CAMERAS` / `MY_LENSES`; prepends `<img class="gear-img">` when `item.image` is set.
 
-### Learn (`learn.js` data; `personal-ui.js` rendering)
+### Learn (`learn.js` and `field-notes.js` data; `personal-ui.js` rendering)
 
 - `LEARN_TOPICS` — author-edited array of `{ id, title, subtitle, tags, body, demo?, scenarios? }`. `body` is trusted HTML, not fetched or user-submitted content. Add topics here, not in recipe files or generated `gallery.js`.
+- `getLearnTopics()` combines the lessons with the independent X-E5 and OM-3 guides from `field-notes.js`. The guides share original scene illustrations, not camera settings. The former Notes view is retired; old links canonicalise to Learn, and the wedding case is archived in `gear.js`.
 - `renderLearn()` — native `<details>` disclosure per topic, first topic expanded initially; `learnBuilt` preserves disclosure and demo state across navigation. No sidebar facets or recipe-family picker.
 - `initMultiExposureDemo(topic)` — local canvas drawings of a silhouette and botanical texture, with clean/colored-textured first-frame backgrounds, blend-mode selection, and per-frame exposure controls. Source pixels are retained separately, so changing scenes/exposure never compounds edits. No remote image dependencies.
 - `blendExposureValue(a, b, mode)` — pure conceptual RGB sum/mean/max/min; explicitly not a Fujifilm rendering simulator. The first lesson links the official X-T50/X-M5 manuals for controls and limits.

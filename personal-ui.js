@@ -1,4 +1,4 @@
-// Photography realm: gallery, gear, custom setup, scenario notes, learning topics.
+// Photography realm: gallery, gear, custom setup, and learning topics.
 // Parse-time rule: nothing here may touch another module's globals at parse
 // time — only inside function bodies.
 
@@ -843,70 +843,158 @@ function renderFujiRecipeSetup(pane, setup) {
   renderSlots('#setup-fs-grid', setup.filmSlots, true)
 }
 
-let scenariosBuilt = false
-function renderScenarios() {
-  if (scenariosBuilt) return
-  scenariosBuilt = true
-  const container = $('scenarios-body')
-  const list = (typeof MY_SCENARIOS !== 'undefined') ? MY_SCENARIOS : []
-  if (!list.length) {
-    container.innerHTML = '<div style="color:var(--text3);font-size:13px;padding:20px 0">No scenario cases yet — add entries to <code>MY_SCENARIOS</code> in gear.js.</div>'
-    return
-  }
-  const ul = document.createElement('div')
-  ul.className = 'sc-list'
-  list.forEach(sc => {
-    const item = document.createElement('div')
-    item.className = 'sc-item'
+function renderLearnFieldGuide(disclosure, topic) {
+  disclosure.querySelector('[data-field-scenes]').innerHTML = topic.scenes.map(scene => {
+    const study = FIELD_LIGHT_STUDIES[scene.id]
+    return `<figure class="field-scene" data-field-scene="${scene.id}">
+      ${fieldSceneIllustration(scene.id, study, topic.id)}
+      <figcaption><h4>${study.title}</h4><p>${study.cue}</p><p class="field-scene-settings">${scene.settings}</p><p><strong>Look for:</strong> ${scene.instinct}</p></figcaption>
+    </figure>`
+  }).join('')
+  initFieldTone(disclosure.querySelector('[data-field-tone]'), topic)
+}
 
-    const tagsHtml = (sc.tags||[]).map(t=>`<span class="sc-tag">${t}</span>`).join('')
-    item.innerHTML = `
-      <div class="sc-header">
-        <span class="sc-chevron">▶</span>
-        <span class="sc-title">${sc.title}</span>
-        <span class="sc-date">${sc.date || ''}</span>
+// Original vector studies. Reusing the same streetscape isolates changes in light;
+// the café instead uses a face and window to illustrate mixed indoor light.
+function fieldSceneIllustration(id, { alt, palette }, guideId) {
+  const svg = `<svg viewBox="0 0 320 158" role="img" aria-label="${alt}">`
+  if (id === 'cafe') return `${svg}
+    <rect width="320" height="158" fill="#60403d"/>
+    <path d="M14 13h116v111H14z" fill="#405665"/><path d="M21 20h102v97H21z" fill="#83999d"/>
+    <path d="M21 84l32-24 25 18 45-30v69H21z" fill="#586f79"/>
+    <path d="M71 20v97M21 67h102" stroke="#405665" stroke-width="4"/>
+    <path d="M162 40h117l29 118H126z" fill="#ffbb6e" opacity=".17"/>
+    <path d="M222 0v22" stroke="#332934" stroke-width="3"/>
+    <path d="M215 17h14l14 25h-42z" fill="#443234"/><ellipse cx="222" cy="42" rx="21" ry="4" fill="#ffd08a"/>
+    <path d="M207 112q-1-27 22-31 22 1 31 31l10 46h-76z" fill="#51635e"/>
+    <ellipse cx="228" cy="71" rx="14" ry="17" fill="#bb795e"/>
+    <path d="M214 76q-10-29 14-26 13 0 15 19-8-7-16-8-4 10-13 15z" fill="#382e33"/>
+    <ellipse cx="175" cy="136" rx="83" ry="12" fill="#9d6450"/><path d="M159 119h16v12h-16z" fill="#edd7b2"/>
+    <path d="M175 120h3q5 5-3 7M162 116q-2-3 1-6m5 6q-2-3 1-6" stroke="#edd7b2" fill="none"/>
+    </svg>`
+  const [sky, horizon, left, centre, right, ground, shade] = palette
+  const sun = id === 'golden' || id === 'midday'
+  const wet = id === 'rain' || id === 'neon'
+  const lamp = id === 'blue' || id === 'neon'
+  const windows = (x, y, color) => [0, 18, 36].map(dx => [0, 25].map(dy => `<rect x="${x + dx}" y="${y + dy}" width="10" height="14" rx="1" fill="${lamp && (x + dx / 18 + dy) % 3 !== 0 ? (id === 'blue' ? '#ffc070' : '#ed8ca5') : color}"/>`).join('')).join('')
+  return `${svg}
+    <defs><linearGradient id="field-sky-${guideId}-${id}" x2="0" y2="1"><stop stop-color="${sky}"/><stop offset="1" stop-color="${horizon}"/></linearGradient></defs>
+    <rect width="320" height="158" fill="url(#field-sky-${guideId}-${id})"/>
+    ${sun ? `<circle cx="${id === 'golden' ? 45 : 242}" cy="${id === 'golden' ? 53 : 24}" r="${id === 'golden' ? 14 : 9}" fill="${id === 'golden' ? '#ffe4a1' : '#fff6ce'}"/>` : ''}
+    ${!sun && !lamp ? `<path d="M0 27q32-24 64-8 37-13 72 8 44-19 101 1 43-17 83-3v10H0z" fill="${horizon}" opacity=".53"/>` : ''}
+    <path d="M0 101V75l57-12 31 18v28zm289-40 31 18v31h-31z" fill="${shade}" opacity=".48"/>
+    <path d="M0 103h320v55H0z" fill="${ground}"/>
+    <path d="M28 106V61l38-20 41 20v49z" fill="${left}"/><path d="M107 110V47h15V37h16V27h16v10h16v10h17v65z" fill="${centre}"/><path d="M187 112V64l38-26 48 24v53z" fill="${right}"/>
+    <path d="M28 62l38-21 41 20m0-14h15V37h16V27h16v10h16v10h17m0 17 38-26 48 24" stroke="${shade}" stroke-width="3" fill="none"/>
+    <path d="M106 64v46m81-52v54m85-45v48" stroke="${shade}" opacity=".52" stroke-width="5"/>
+    ${windows(44, 66, shade)}${windows(122, 52, shade)}${windows(207, 66, shade)}
+    <path d="M138 111V91q8-13 16 0v20z" fill="${shade}"/>
+    ${sun ? `<path d="M28 106l245 9 ${id === 'golden' ? '-108 43H0v-19z' : '-12 11L0 117z'}" fill="${shade}" opacity=".72"/>` : ''}
+    ${id === 'neon' ? '<path d="M38 90h48m118 10h52" stroke="#ff71bc" stroke-width="4"/><path d="M116 76h61" stroke="#77e6e7" stroke-width="3"/>' : ''}
+    ${wet ? `<path d="M45 119h32l-12 23H15zm96 4 30-1 12 33h-42zm84-3h28l42 29-46-2z" fill="${id === 'neon' ? '#ff71bc' : left}" opacity=".38"/><path d="M171 118h18l34 37h-33z" fill="${id === 'neon' ? '#77e6e7' : right}" opacity=".48"/>` : ''}
+    ${id === 'rain' ? '<path d="M13 30l-12 22m54-38L30 58m61-37L73 53m60 0-21 38m53-78-19 36m59-22-15 27m63-32-24 44m69-44-16 29m25 14-26 49m-45-38-16 30m-55-35-10 19m-59-6-11 21M63 76 43 113m-17-39L7 106" stroke="#d0e4e7" opacity=".57"/>' : ''}
+    ${id === 'fog' ? `<path d="M0 50q127 22 192 5 84-9 128 7v25q-89-10-170 3-75 13-150-1z" fill="${horizon}" opacity=".66"/><path d="M0 107q64 16 141 3 76-15 179-3v19q-95-5-168 10-72 13-152 0z" fill="${horizon}" opacity=".66"/>` : ''}
+    <path d="M0 149q115 1 320-19" stroke="${horizon}" opacity=".34" fill="none"/>
+  </svg>`
+}
+
+// Two independent bends leave black, middle grey and white fixed. This is a
+// teaching model only; it does not approximate any Fujifilm implementation.
+function fieldToneValue(input, highlights, shadows) {
+  const t = input < 0.5 ? input * 2 : (input - 0.5) * 2
+  const amount = input < 0.5 ? -shadows : highlights
+  return input + amount * 0.1 * t * (1 - t)
+}
+
+// OM teaching model: smooth offsets around shadow, midtone and highlight
+// anchors, leaving the endpoints fixed. A positive value raises its zone.
+function fieldOmToneValue(input, highlights, shadows, midtones) {
+  const offsets = [0, shadows, midtones, highlights, 0]
+  const zone = Math.min(3, Math.floor(input * 4))
+  const t = input * 4 - zone
+  const mix = t * t * (3 - 2 * t)
+  return input + 0.025 * (offsets[zone] * (1 - mix) + offsets[zone + 1] * mix)
+}
+
+function initFieldTone(demo, { id, tone }) {
+  const om = id === 'om'
+  const { min, max, step } = tone
+  const zones = [
+    { label: 'Highlights', key: 'highlights', input: 0.75, down: 'softer', up: 'brighter' },
+    { label: 'Shadows', key: 'shadows', input: 0.25, down: 'darker', up: 'lifted' },
+  ]
+  if (om) zones.push({ label: 'Midtones', key: 'midtones', input: 0.5, down: 'darker', up: 'brighter' })
+  const prefix = `field-tone-${id}`
+  const strip = (label, suffix, definitions) => `<div class="field-tone-strip">${label}
+    <svg viewBox="0 0 240 20" preserveAspectRatio="none" aria-hidden="true"><defs>${definitions}</defs><rect width="240" height="20" fill="url(#${prefix}-${suffix})"/></svg></div>`
+  demo.innerHTML = `
+    <div class="learn-controls">
+      ${zones.map(({ label, key }) => `<label>${label} <span class="learn-exposure-control"><input type="range" min="${min}" max="${max}" step="${step}" value="${tone[key]}" data-tone-control="${key}"><span class="field-tone-value" aria-hidden="true"></span></span></label>`).join('')}
+      <button type="button" class="field-reset" data-tone-reset>Reset to neutral</button>
+    </div>
+    <div class="field-tone-grid">
+      <figure>
+        <svg viewBox="0 0 260 120" role="img" aria-label="Tone curve: dark to bright input goes left to right; brighter output goes up">
+          <path class="field-tone-axis" d="M20 8V94H240"/>
+          <path class="field-tone-neutral" d="M20 94L240 8"/>
+          <path class="field-tone-adjusted" data-tone-path/>
+          <text x="20" y="112">Dark input</text><text x="240" y="112" text-anchor="end">Bright input</text>
+        </svg>
+        <figcaption>Dashed: neutral. Solid: adjusted.</figcaption>
+      </figure>
+      <div>
+        ${strip('Neutral tonal range', 'neutral', `<linearGradient id="${prefix}-neutral"><stop stop-color="#000"/><stop offset="1" stop-color="#fff"/></linearGradient>`)}
+        ${strip('Adjusted tonal range', 'adjusted', `<linearGradient id="${prefix}-adjusted" data-tone-gradient></linearGradient>`)}
       </div>
-      <div class="sc-body">
-        ${tagsHtml ? `<div class="sc-tags" style="margin-bottom:10px">${tagsHtml}</div>` : ''}
-        <div class="sc-bg">${sc.background}</div>
-
-        <div class="sc-section-label">Recipe recommendations</div>
-        ${(sc.recommendations||[]).map(r => `
-          <div class="sc-rec">
-            <div class="sc-rec-header">
-              <span class="sc-slot">${r.slot}</span>
-              <span class="sc-recipe-name">${r.recipe}</span>
-              <span class="sc-label">— ${r.label}</span>
-            </div>
-            <div class="sc-reason">${r.reason}</div>
-          </div>`).join('')}
-
-        <div class="sc-section-label">Settings to watch</div>
-        ${(sc.settings_to_watch||[]).map(w => `
-          <div class="sc-watch-row">
-            <span class="sc-watch-dial">${w.dial}</span>
-            <span class="sc-watch-note">${w.note}</span>
-          </div>`).join('')}
-
-        ${sc.skip && sc.skip.length ? `
-        <div class="sc-section-label">Skip for this scenario</div>
-        <div class="sc-skip">${sc.skip.join('<br>')}</div>` : ''}
-      </div>`
-
-    item.querySelector('.sc-header').addEventListener('click', () => item.classList.toggle('open'))
-    ul.appendChild(item)
+    </div>
+    <p data-tone-description aria-live="polite"></p>
+    <p class="learn-small">Conceptual illustration, not ${om ? 'the OM-3’s' : 'Fujifilm’s'} actual tone curve.</p>`
+  const $tone = selector => demo.querySelector(selector)
+  const controls = [...demo.querySelectorAll('[data-tone-control]')]
+  const format = value => value > 0 ? '+' + value : String(value).replace('-', '−')
+  const update = () => {
+    const values = {}
+    for (const control of controls) {
+      const value = Number(control.value)
+      values[control.dataset.toneControl] = value
+      control.nextElementSibling.textContent = format(value)
+    }
+    const { highlights, shadows, midtones } = values
+    const curve = input => om ? fieldOmToneValue(input, highlights, shadows, midtones) : fieldToneValue(input, highlights, shadows)
+    const samples = Array.from({ length: 41 }, (_, i) => curve(i / 40))
+    const path = samples.map((y, i) => `${i ? 'L' : 'M'}${20 + 5.5 * i} ${(94 - 86 * y).toFixed(2)}`).join(' ')
+    $tone('[data-tone-path]').setAttribute('d', path)
+    $tone('[data-tone-gradient]').innerHTML = samples.map((y, i) => {
+      const level = Math.round(y * 255)
+      return `<stop offset="${i / 40}" stop-color="rgb(${level},${level},${level})"/>`
+    }).join('')
+    $tone('[data-tone-description]').textContent = zones.map(({ label, input, down, up }) => {
+      const output = curve(input)
+      return `${label}: ${output < input ? down : output > input ? up : 'unchanged'}.`
+    }).join(' ')
+  }
+  for (const control of controls) control.addEventListener('input', update)
+  $tone('[data-tone-reset]').addEventListener('click', () => {
+    for (const control of controls) control.value = '0'
+    update()
   })
-  container.appendChild(ul)
+  update()
 }
 
 // ══════════════════════════════════════════
 // LEARN
 // ══════════════════════════════════════════
+function getLearnTopics() {
+  const lessons = typeof LEARN_TOPICS !== 'undefined' ? LEARN_TOPICS : []
+  const guides = typeof FIELD_LIGHT_STUDIES !== 'undefined' ? [FUJI_LIGHT_NOTE, OM_LIGHT_NOTE] : []
+  return [...lessons, ...guides]
+}
+
 let learnBuilt = false
 function renderLearn() {
   const container = $('learn-body')
   if (!container || learnBuilt) return
-  const topics = typeof LEARN_TOPICS !== 'undefined' ? LEARN_TOPICS : []
+  const topics = getLearnTopics()
   if (!topics.length) {
     container.innerHTML = '<div class="empty"><p>No learning topics yet. Add a topic in <strong>learn.js</strong>.</p></div>'
     return
@@ -915,13 +1003,14 @@ function renderLearn() {
   container.innerHTML = ''
   topics.forEach((topic, index) => {
     const disclosure = document.createElement('details')
-    disclosure.className = 'learn-topic'
+    disclosure.className = topic.tone ? 'learn-topic field-guide' : 'learn-topic'
     disclosure.id = 'learn-' + topic.id
     disclosure.open = index === 0
     disclosure.innerHTML = `
-      <summary><span class="learn-topic-heading"><strong>${topic.title}</strong><span>${topic.subtitle || ''}</span></span><span class="learn-topic-tags">${(topic.tags || []).map(t => `<span class="sc-tag">${t}</span>`).join('')}</span></summary>
+      <summary><span class="learn-topic-heading"><strong>${topic.title}</strong><span>${topic.subtitle || ''}</span></span><span class="learn-topic-tags">${(topic.tags || []).map(t => `<span class="learn-tag">${t}</span>`).join('')}</span></summary>
       <div class="learn-topic-body">${topic.body}</div>`
     container.appendChild(disclosure)
+    if (topic.tone) renderLearnFieldGuide(disclosure, topic)
     if (topic.scenarios) renderExposureScenarios(disclosure, topic.scenarios)
     if (topic.demo === 'multiple-exposure') initMultiExposureDemo(disclosure)
     if (topic.demo === 'metering') initMeteringDemo(disclosure)

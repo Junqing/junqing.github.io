@@ -28,7 +28,8 @@ test('Main entry is the production editorial site, not a preview', () => {
   assert.match(html, /class="site-masthead"/)
   assert.equal(/preview|Original ↗|refreshed\.css|refreshed\.js/i.test(html), false)
   assert.equal([...html.matchAll(/<button[^>]+class="tab"[^>]+data-section=/g)].length, 3)
-  assert.equal([...html.matchAll(/<button[^>]+class="tab"[^>]+data-view=/g)].length, 9)
+  const views = [...html.matchAll(/<button[^>]+class="tab"[^>]+data-view="([^"]+)"/g)].map(match => match[1])
+  assert.deepEqual(views, ['gallery', 'gear', 'setup', 'learn', 'recipes', 'insights', 'explore', 'compare'])
   const ids = [...html.matchAll(/\bid="([^"]+)"/g)].map(match => match[1])
   assert.equal(ids.length, new Set(ids).size)
   for (const id of ['site-theme', 'site-content', 'site-page-title', 'site-family-row', 'recipe-modal', 'custom-setup-body']) assert.ok(ids.includes(id), id)
@@ -110,7 +111,7 @@ test('Every application asset uses the same cache revision, including lazy OM lo
   vm.runInContext(read('site-ui.js'), context)
   const version = vm.runInContext('SITE_ASSET_VERSION', context)
   const assets = [...read('index.html').matchAll(/<(?:script|link)[^>]+(?:src|href)="([^"]+)"/g)]
-  assert.equal(assets.length, 10) // V + core modules/data; other families are lazy
+  assert.equal(assets.length, 11) // V + core modules/data; other families are lazy
   assets.forEach(match => assert.equal(new URL(match[1], 'https://example.com/site/').searchParams.get('v'), version, match[1]))
   assert.match(read('recipes-ui.js'), /encodeURIComponent\(SITE_ASSET_VERSION\)/)
 })

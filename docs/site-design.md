@@ -119,9 +119,11 @@ and `fujiImageQualitySettings()` from the X-Trans V pool.
 - Only owned cameras have My Setup tabs, with X-E5 selected initially.
   X70 and X-M5 have empty placeholders. OM profiles remain separate and unchanged;
   OM-3's numerical setup is still clearly a suggested starter.
-- `MY_CUSTOM_SLOTS` retains the old X-T50 data as a historical archive for
-  scenario notes, but no X-T50 setup tab is shown. The wedding note explicitly
-  labels its old C-slot references as historical, not current X-E5 assignments.
+- `MY_CUSTOM_SLOTS` and the wedding case remain archived in `gear.js` and
+  are not rendered. They are not current X-E5 assignments.
+- Learn includes independent X-E5 and OM-3 guides from `field-notes.js`, sharing
+  original lighting illustrations. The former `#/photography/notes` hash
+  redirects to Learn.
 
 ## GitHub Pages
 
@@ -133,7 +135,7 @@ HTML generator.
   This works at `https://junqing.github.io/` and beneath a project subpath.
 - Hash routing keeps deep links refreshable without server rewrite rules:
   `#/photography/setup`, `#/photography/learn`, `#/camera/explore/f=OM`.
-- All application CSS/JS URLs carry the same `?v=editorial-8` cache revision. `SITE_ASSET_VERSION` in `site-ui.js` applies that revision to every lazy family load too. Bump this constant and all `index.html` asset tags together when deploying code changes, so an old cached renderer cannot be mixed with a newer one.
+- All application CSS/JS URLs carry the same `?v=` cache revision. `SITE_ASSET_VERSION` in `site-ui.js` applies that revision to every lazy family load too. Bump this constant and all `index.html` asset tags together when deploying code changes, so an old cached renderer cannot be mixed with a newer one.
 - Lazy families request relative `recipes-<family>.js` paths with that version query.
 - `.nojekyll` stays at the repository root so Jekyll does not omit asset paths.
 - Gallery images remain public Lightroom hotlinks; availability still depends
