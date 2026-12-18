@@ -1042,7 +1042,62 @@ function renderLearn() {
     if (topic.scenarios) renderExposureScenarios(disclosure, topic.scenarios)
     if (topic.demo === 'multiple-exposure') initMultiExposureDemo(disclosure)
     if (topic.demo === 'metering') initMeteringDemo(disclosure)
+    if (topic.demo === 'composition') {
+      initCompositionDemo(disclosure)
+      initCompositionStudies(disclosure)
+    }
   })
+}
+
+function initCompositionDemo(topic) {
+  const demo = topic.querySelector('[data-composition-demo]')
+  if (!demo) return
+  const frame = demo.querySelector('[data-composition-frame]')
+  const guide = demo.querySelector('[data-composition-guide]')
+  const scene = demo.querySelector('[data-composition-scene]')
+  const grid = demo.querySelector('[data-composition-grid]')
+  const caption = demo.querySelector('[data-composition-caption]')
+  const updateFrame = () => {
+    const { viewBox, alt, tip } = COMPOSITION_FRAMES[frame.value]
+    scene.setAttribute('viewBox', viewBox.join(' '))
+    scene.setAttribute('aria-label', alt)
+    caption.textContent = tip
+  }
+  const updateGrid = () => { grid.toggleAttribute('hidden', !guide.checked) }
+  frame.addEventListener('change', updateFrame)
+  guide.addEventListener('change', updateGrid)
+  updateFrame()
+  updateGrid()
+}
+
+function initCompositionStudies(topic) {
+  const demo = topic.querySelector('[data-composition-studies]')
+  if (!demo) return
+  const $study = name => demo.querySelector(`[data-study-${name}]`)
+  const choice = $study('choice')
+  const guide = $study('guide')
+  const scene = $study('scene')
+  const art = $study('art')
+  const overlay = $study('overlay')
+  const text = ['title', 'reading', 'practice', 'tradeoff'].map(key => [key, $study(key)])
+  for (const { id, title } of COMPOSITION_STUDIES) {
+    const option = document.createElement('option')
+    option.value = id
+    option.textContent = title
+    choice.appendChild(option)
+  }
+  const updateStudy = () => {
+    const study = COMPOSITION_STUDIES.find(({ id }) => id === choice.value)
+    scene.setAttribute('aria-label', study.alt)
+    art.innerHTML = study.art
+    overlay.innerHTML = study.marks
+    for (const [key, node] of text) node.textContent = study[key]
+  }
+  const updateOverlay = () => { overlay.toggleAttribute('hidden', !guide.checked) }
+  choice.addEventListener('change', updateStudy)
+  guide.addEventListener('change', updateOverlay)
+  updateStudy()
+  updateOverlay()
 }
 
 // Author-edited teaching suggestions, separate from MY_CUSTOM_SETUPS and both

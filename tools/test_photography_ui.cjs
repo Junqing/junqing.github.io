@@ -85,6 +85,37 @@ test('Learning topics are uniquely identified and contain verified model guidanc
   assert.match(body, /Conceptual illustration/)
 })
 
+test('Composition illustrates four distinct 3:2 frames of one local scene', () => {
+  const context = load('learn.js')
+  const topic = evaluate(context, "LEARN_TOPICS.find(topic => topic.id === 'composition')")
+  const frames = evaluate(context, 'COMPOSITION_FRAMES')
+  const modes = [...topic.body.matchAll(/<option value="([^"]+)"/g)].map(match => match[1])
+  assert.deepEqual(modes, ['wide', 'center', 'thirds', 'tight'])
+  assert.deepEqual(modes, Object.keys(frames))
+  assert.equal(topic.demo, 'composition')
+  assert.equal(new Set(Object.values(frames).map(frame => frame.viewBox.join(' '))).size, modes.length)
+  for (const { viewBox: [x, y, w, h], alt, tip } of Object.values(frames)) {
+    assert.ok(x >= 0 && y >= 0 && w > 0 && h > 0 && x + w <= 480 && y + h <= 320)
+    assert.equal(w * 2, h * 3)
+    assert.ok(alt && tip)
+  }
+  assert.match(topic.body, /not changes in camera position or perspective/)
+})
+
+test('Advanced composition studies each have a distinct scene, guide marks and field exercise', () => {
+  const studies = evaluate(load('learn.js'), 'COMPOSITION_STUDIES')
+  assert.deepEqual(Array.from(studies, study => study.id), [
+    'figure-ground', 'layers', 'negative-space', 'visual-weight', 'rhythm', 'diagonals', 'frame-within', 'juxtaposition',
+  ])
+  assert.equal(new Set(studies.map(study => study.art)).size, studies.length)
+  for (const { title, alt, reading, practice, tradeoff, art, marks } of studies) {
+    assert.ok(title && alt && reading && practice && tradeoff)
+    assert.match(art, /<rect width="480" height="320"/)
+    assert.match(marks, /<(?:path|rect|circle|ellipse)\b/)
+    assert.doesNotMatch(art + marks, /https?:|\b(?:href|src)=/)
+  }
+})
+
 test('All four conceptual blend operations and clipping behave as labeled', () => {
   const context = load('personal-ui.js')
   const blend = (a, b, mode) => context.blendExposureValue(a, b, mode)

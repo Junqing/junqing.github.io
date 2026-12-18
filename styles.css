@@ -862,6 +862,28 @@ body[data-site-section="home"] .content-sticky{display:none}
 .learn-settings dd,.learn-scenario-body ul{font-size:13px;line-height:1.75}
 .learn-troubleshooting,.setup-guide{padding:16px;font-size:13px;line-height:1.8}
 
+/* Composition framing exercise */
+.composition-study{margin:0;max-width:760px}
+.composition-frame{position:relative;border-radius:var(--r);overflow:hidden}
+.composition-frame svg{display:block;width:100%;height:auto}
+.composition-frame .composition-grid{position:absolute;inset:0;height:100%;fill:none;stroke:#fff;stroke-width:1.5;filter:drop-shadow(0 1px 1px #222);pointer-events:none}
+.composition-frame .composition-grid[hidden]{display:none}
+.learn-controls .composition-grid-toggle{flex-direction:row;align-items:center;align-self:flex-end;min-height:44px;cursor:pointer}
+.composition-grid-toggle input{accent-color:var(--accent)}
+.composition-study-layout{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:20px;max-width:1100px;align-items:start}
+.composition-study-overlay{fill:none;stroke:#fff3ce;stroke-width:2.5;stroke-dasharray:6 4;filter:drop-shadow(0 1px 2px #161a20);pointer-events:none}
+.composition-study-overlay[hidden]{display:none}
+.composition-study-notes h4{font:400 22px/1.2 Georgia,serif;color:var(--text);margin:0 0 8px}
+.composition-study-notes dl{margin:0}
+.composition-study-notes dt{color:var(--text);font-weight:600}
+.composition-study-notes dd{margin:0 0 10px}
+.composition-study-notes dd:last-child{margin-bottom:0}
+[data-study-choice]{max-width:100%}
+@media(max-width:680px){
+  .learn-controls .composition-grid-toggle{align-self:flex-start}
+  .composition-study-layout{grid-template-columns:minmax(0,1fr);gap:14px}
+}
+
 /* Illustrated recipe field guides */
 .field-guide .learn-topic-body>p:first-child{margin:20px 0 0}
 .field-guide .learn-topic-body a{color:var(--accent);text-decoration:underline}

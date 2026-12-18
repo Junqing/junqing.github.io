@@ -1,7 +1,7 @@
 // Site presentation: Home, page headings, appearance, and scroll restoration.
 // Declarations only; index.html calls initSiteUI() after every module has parsed.
 // Bump this and index.html's ?v= tags together whenever deployed JS/CSS changes.
-const SITE_ASSET_VERSION = 'editorial-12'
+const SITE_ASSET_VERSION = 'editorial-14'
 const SITE_VIEW_COPY = {
   gallery: { title: 'Collected moments.', description: 'A personal photo journal. Places, people, and the light in between.' },
   gear: { title: 'The tools behind the frame.', description: 'The cameras and lenses in my kit. Different tools, the same curiosity.' },
@@ -59,7 +59,7 @@ function renderHome() {
       </a>
       <a class="site-index-card" href="#/photography/learn">
         <div class="site-card-top"><span class="site-eyebrow">03 / Field guides</span><span class="site-arrow" aria-hidden="true">↗</span></div>
-        <h2>Keep experimenting.</h2><p>Exposure, metering, and camera-specific guides to light and colour.</p>
+        <h2>Keep experimenting.</h2><p>Exposure, composition, and camera-specific guides to light and colour.</p>
         <div class="site-card-foot">${topicCount} learning topics <span>·</span> Practical &amp; visual</div>
       </a>
     </section>
