@@ -407,7 +407,7 @@ const LEARN_TOPICS = [
   {
     id: 'composition',
     title: 'Composition: Direct the Eye',
-    subtitle: 'Use viewpoint, edges, and space to make the subject clear. Try four framings of the same scene.',
+    subtitle: 'Compare four framings of one scene, then explore eight advanced ways to direct attention.',
     tags: ['Composition', 'Street', 'Visual exercise'],
     demo: 'composition',
     body: `
@@ -473,8 +473,38 @@ const LEARN_TOPICS = [
       </section>
 
       <section class="learn-section">
+        <h3>Beyond thirds: eight composition studies</h3>
+        <p>Look at each scene before turning on the guide marks. Ask where your eye lands, where it goes next, and what would change if you moved one step or waited one second.</p>
+        <div class="learn-demo" data-composition-studies>
+          <div class="learn-controls">
+            <label>Composition study <select data-study-choice></select></label>
+            <label class="composition-grid-toggle"><input type="checkbox" data-study-guide> Show guide marks</label>
+          </div>
+          <div class="composition-study-layout">
+            <figure class="composition-study">
+              <div class="composition-frame">
+                <svg viewBox="0 0 480 320" data-study-scene role="img">
+                  <g data-study-art></g>
+                  <g class="composition-study-overlay" data-study-overlay hidden aria-hidden="true"></g>
+                </svg>
+              </div>
+            </figure>
+            <div class="composition-study-notes" aria-live="polite">
+              <h4 data-study-title></h4>
+              <p data-study-reading></p>
+              <dl>
+                <dt>Try it in the field</dt><dd data-study-practice></dd>
+                <dt>Watch for</dt><dd data-study-tradeoff></dd>
+              </dl>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="learn-section">
         <h3>Try this on your next walk</h3>
-        <p>Use one focal length and make three versions of one scene: a wide frame that tells us where we are, a frame that uses the strongest line or shape, and a tight frame with only the detail that matters. Move your feet between attempts. Review them as small thumbnails first: what do you see first, and did you mean for it to be first?</p>
+        <p>Use one focal length and make three versions of one scene: a wide frame that tells us where we are, a frame that uses the strongest line or shape, and a tight frame with only the detail that matters. Then make a fourth with one advanced idea in mind. Change your position for separation or layering, or hold your frame and wait for a gesture to break the pattern.</p>
+        <p>Review the four as small thumbnails: what do you notice first, and what do you notice second? If two techniques compete, keep the one that serves the photograph. A foreground frame can add depth, for example, but not if it hides the gesture that makes the picture.</p>
         <div class="learn-mode-grid">
           <article class="learn-mode-card"><h4>Street</h4><p>Choose a background first and wait for a person to cross a clear patch. Leave space in the direction of movement if it helps the frame, or use a tight edge to create tension deliberately.</p></article>
           <article class="learn-mode-card"><h4>Portrait</h4><p>Move a little sideways to remove a pole or bright window behind the head. Compare breathing room in the direction of the gaze with a centred, direct portrait.</p></article>
@@ -507,6 +537,124 @@ const COMPOSITION_FRAMES = {
     tip: 'Tight: The rider is easier to see immediately. You lose the wider harbour context: decide if that is a gain or a cost.',
   },
 }
+
+// Original 3:2 vector studies. The optional marks point to visual relationships,
+// not prescribed subject coordinates. Art and annotations use the same viewBox.
+const COMPOSITION_STUDIES = [
+  {
+    id: 'figure-ground', title: 'Figure-to-ground separation',
+    alt: 'A dark walker stands against a bright gap at the end of a shaded alley.',
+    reading: 'The walker reads immediately because the edges fall against a brighter background. The lit gap does more work than putting the person on a particular grid line.',
+    practice: 'Find a patch of light at the end of a dark street. Move sideways until the head clears doorframes and signs, then wait for a clean stride.',
+    tradeoff: 'A strong silhouette loses facial detail. Keep that only if the gesture or outline can carry the frame.',
+    art: `<rect width="480" height="320" fill="#e9cda5"/>
+      <path fill="#35484a" d="M0 0h225v63h-59v142L0 289z"/><path fill="#614e47" d="M480 0H315l-25 75h20v126l170 86z"/>
+      <path fill="#536264" d="M36 34l76 42v115l-76 36z"/><path fill="#79605a" d="M445 26l-74 38v137l74 34z"/>
+      <path fill="#beaa91" d="M166 201h144l170 80v39H0v-40z"/><path fill="#f4dcaf" d="M185 78h103v123H185z"/>
+      <path fill="#9f8b75" d="M161 250l95-48h27l-56 42-45 14z"/>
+      <circle cx="244" cy="140" r="11" fill="#28363b"/><path d="M243 152l-6 37 19 33m-18-37-15 37m16-63 18 21 15-4" fill="none" stroke="#28363b" stroke-width="9" stroke-linecap="round"/>`,
+    marks: '<rect x="208" y="118" width="71" height="112" rx="9"/><path d="M137 149h58m94 0h48"/>',
+  },
+  {
+    id: 'layers', title: 'Layering and depth',
+    alt: 'A dark mooring post in the foreground, an amber ferry in midwater, and a distant pale city skyline.',
+    reading: 'The mooring post establishes distance, the ferry is the subject, and the skyline tells us where we are. The three layers overlap without hiding the most useful shapes.',
+    practice: 'Near a waterfront, put one foreground object low to one side. Move up or down until the ferry clears the skyline, then release when the layers separate.',
+    tradeoff: 'A foreground object is not automatically helpful. If it blocks the subject or takes over the frame, back away or leave it out.',
+    art: `<rect width="480" height="320" fill="#c6d5ca"/>
+      <path fill="#9eada6" d="M0 129l37-10 22 8 43-17 43 16 25-9 46 7 41-12 31 10 38-21 26 16 55-10 73 18v45H0z"/>
+      <path fill="#7d9390" d="M8 151v-20h21v-17h16v18h23v-19h21v37zm303 0v-27h21v-19h20v35h28v-26h16v37zm103 0v-33h19v-17h5v17h22v33z"/>
+      <path fill="#64888b" d="M0 151h480v169H0z"/><path d="M0 194h112m-72 35h124m129-31h150m-70 33h75m-263 52h253" stroke="#a3b8ae" fill="none" stroke-width="2"/>
+      <path fill="#d48a43" d="M193 192h121l-14 13h-92z"/><path fill="#f1dfb5" d="M213 162h68l15 30h-87z"/><path stroke="#597274" stroke-width="8" d="M222 176h54"/>
+      <path fill="#344d50" d="M0 259l119-29 118 90H0z"/><path d="M75 253v-48q0-16 22-16t22 16v44" stroke="#303e42" stroke-width="15" fill="none"/><path d="M79 214q42-14 65 36" fill="none" stroke="#d0aa72" stroke-width="4"/>`,
+    marks: '<circle cx="94" cy="217" r="37"/><ellipse cx="253" cy="185" rx="68" ry="29"/><path d="M15 98h450"/>',
+  },
+  {
+    id: 'negative-space', title: 'Negative space and scale',
+    alt: 'A tiny walker in the lower right of a pale snowy field beneath a broad, quiet sky.',
+    reading: 'The empty space gives the small figure scale. Making the walker larger would show more detail but change the photograph from a sense of place to a portrait.',
+    practice: 'In snow, fog, or against a large wall, make two frames: one generous with empty space and one tighter. Compare how far apart the viewer and subject feel.',
+    tradeoff: 'Quiet space still needs to feel intentional. A bright scrap or stray pole can become the main subject when everything else is subdued.',
+    art: `<rect width="480" height="320" fill="#afc7c7"/>
+      <path fill="#c4d5d0" d="M0 196q121-21 205-4 106-13 275-5v42H0z"/>
+      <path fill="#e4e5d7" d="M0 204q127 10 232-2 130 10 248 0v118H0z"/>
+      <path fill="#d4ded7" d="M0 246q104-22 208-17l272 45v46H0z"/>
+      <path d="M219 281q85-9 129-47m-55 26 9-2m11-7 8-3" fill="none" stroke="#9aaead" stroke-width="2" opacity=".65"/>
+      <path d="M352 224l-2 10 6 8m-6-9-6 8" fill="none" stroke="#424e53" stroke-width="3" stroke-linecap="round"/><path d="M352 221l-2 8" stroke="#ae5349" stroke-width="6" stroke-linecap="round"/><circle cx="353" cy="218" r="3" fill="#424e53"/>`,
+    marks: '<rect x="27" y="29" width="426" height="152" rx="8"/><circle cx="352" cy="229" r="20"/>',
+  },
+  {
+    id: 'visual-weight', title: 'Asymmetrical visual weight',
+    alt: 'A large dark building at the left counterbalanced by a small bright umbrella near the right edge.',
+    reading: 'The building has size and darkness; the umbrella has warm colour, isolation, and distance from the centre. A small element can balance a much larger one without matching it.',
+    practice: 'Find a large still shape on one side, then wait for a small bright accent on the other. Compare a frame where it is close to the centre with one farther out.',
+    tradeoff: 'Not every picture needs balance. If the accent is too close to the edge, the frame may feel like it is about to tip or the subject is about to leave.',
+    art: `<rect width="480" height="320" fill="#aebeb9"/><path d="M0 200h480v120H0z" fill="#818f8d"/>
+      <path d="M0 13l145 74v165H0z" fill="#394f51"/><path d="M0 13l39 6 130 75v151l-24 7V87z" fill="#536566"/>
+      <path d="M20 76l36 14v36l-36-11zm67 26 29 12v34l-29-9zM20 141l36 9v36l-36-5zm67 18 29 9v31l-29-5z" fill="#819090"/>
+      <path d="M145 251l113 69H0v-29z" fill="#667777"/><path d="M171 220h309m-242 40h242" stroke="#b7bcaa" fill="none" stroke-width="2"/>
+      <path d="M327 198q37-48 73 0z" fill="#e5a34d" stroke="#895d45" stroke-width="2"/><path d="M365 194v30m-2-14-7 26m7-12 7 12" stroke="#454b4e" stroke-width="4" fill="none" stroke-linecap="round"/>`,
+    marks: '<ellipse cx="83" cy="143" rx="65" ry="96"/><ellipse cx="364" cy="199" rx="46" ry="30"/><path d="M151 249h168"/>',
+  },
+  {
+    id: 'rhythm', title: 'Rhythm and interruption',
+    alt: 'A series of evenly spaced archways with a red-coated pedestrian in one opening.',
+    reading: 'The arches set up an expectation. The red coat interrupts it, so a small figure becomes easy to find without dominating the frame.',
+    practice: 'Find repeated windows, piers, or columns. Compose the repetition first and wait for one person, open window, or shadow to break it.',
+    tradeoff: 'Several strong exceptions weaken the pattern. If nothing breaks it, the repetition itself may be the subject; that is a different picture.',
+    art: `<rect width="480" height="320" fill="#b58a70"/><path d="M0 233h480v87H0z" fill="#97877b"/>
+      <g fill="#e4cca5" stroke="#795e58" stroke-width="4">
+        <path d="M18 233V140a35 35 0 0 1 70 0v93zM112 233V140a35 35 0 0 1 70 0v93zM206 233V140a35 35 0 0 1 70 0v93zM300 233V140a35 35 0 0 1 70 0v93zM394 233V140a35 35 0 0 1 70 0v93z"/>
+      </g><path d="M0 92h480M0 77h480M0 258h480" stroke="#8b6d61" stroke-width="4" fill="none"/>
+      <path fill="#917b68" d="M19 210h68v23H19zM113 210h68v23h-68zM207 210h68v23h-68zM301 210h68v23h-68zM395 210h68v23h-68z"/>
+      <circle cx="335" cy="177" r="7" fill="#544947"/><path d="M334 188l-3 22" stroke="#ad4239" stroke-width="13" stroke-linecap="round"/><path d="M329 211l-8 17m11-16 8 16" stroke="#4b4b4e" stroke-width="4" stroke-linecap="round"/>`,
+    marks: '<path d="M53 87v22m94-22v22m94-22v22m94-22v22m94-22v22"/><circle cx="332" cy="202" r="38"/>',
+  },
+  {
+    id: 'diagonals', title: 'Diagonals and counter-diagonals',
+    alt: 'A diagonal boardwalk meets the shadow of a railing near a person in a blue coat.',
+    reading: 'The boardwalk rises into the frame while the shadow crosses it from the other side. Their meeting point brings the eye back to the walker instead of sending it out of the picture.',
+    practice: 'Look for a stair, ramp, or long evening shadow. Change camera height or move along it until the lines connect to a subject or turn back into the frame.',
+    tradeoff: 'A line that leads out to an empty edge may pull attention away. Don’t tilt a horizon just to manufacture a diagonal.',
+    art: `<rect width="480" height="320" fill="#819e9c"/>
+      <path fill="#9db5ad" d="M0 25l480 95v34L0 66z"/><path d="M24 70l126 21m169 48 125 20M9 238l128 31m160-59 121 28" stroke="#bfc9b6" stroke-width="3" fill="none"/>
+      <path fill="#cfb58b" d="M0 254L393 67l87 20L98 320H0z"/>
+      <path d="M0 254L393 67M100 319L480 87M60 226l57 63m10-95 53 56m9-87 47 48m9-76 42 45m11-69 39 40m6-63 38 32" fill="none" stroke="#9b836e" stroke-width="3"/>
+      <path fill="#4b5e64" opacity=".66" d="M152 130l38-24 91 15-31 22zm27-18 254 31-7 10-258-34z"/>
+      <ellipse cx="267" cy="142" rx="18" ry="5" fill="#53656a" opacity=".5"/><circle cx="262" cy="112" r="6" fill="#485255"/><path d="M263 120l2 12" stroke="#415f82" stroke-width="9" stroke-linecap="round"/><path d="M265 132l-5 11m5-11 7 8" stroke="#364950" stroke-width="3" fill="none" stroke-linecap="round"/>`,
+    marks: '<path d="M23 248l228-108m185 10-153-19"/><circle cx="264" cy="127" r="18"/>',
+  },
+  {
+    id: 'frame-within', title: 'Frame within a frame',
+    alt: 'A shaded doorway partially hides a sunlit courtyard and a person crossing it.',
+    reading: 'The dark doorway acts as a near layer and a boundary. It makes the bright courtyard feel farther away and leaves a sense of what is outside the frame.',
+    practice: 'Work from just inside a door or arch. Move until the inner edge has a deliberate shape and the subject has room inside it. Try one version with only a hint of the foreground.',
+    tradeoff: 'A border that occupies too much space can become the subject. Avoid letting the inner edge cut through a face or gesture unless you want that tension.',
+    art: `<rect width="480" height="320" fill="#e4c396"/>
+      <path fill="#c7d0b3" d="M116 22h258v128H116z"/><path fill="#b78060" d="M261 109l53-32 87 35v101H261z"/>
+      <path d="M296 120h29v50h-29zm49 10h17v34h-17z" fill="#81665d"/><path fill="#cba37e" d="M100 198l283-14 97 136H0z"/>
+      <path d="M126 270l108-67m-58 109 92-105m-86 14 181 8" fill="none" stroke="#a38472" stroke-width="3"/>
+      <path fill="#344548" fill-rule="evenodd" d="M0 0h480v320H0zM101 320V140a139 115 0 0 1 278 0v180z"/>
+      <path d="M110 320V144a130 108 0 0 1 260 0v176" stroke="#646458" stroke-width="6" fill="none"/>
+      <circle cx="221" cy="188" r="6" fill="#57443f"/><path d="M219 198l-4 22" stroke="#994f4a" stroke-width="11" stroke-linecap="round"/><path d="M216 220l-10 19m10-19 12 15" fill="none" stroke="#574b49" stroke-width="4" stroke-linecap="round"/>`,
+    marks: '<path d="M117 290V145a123 100 0 0 1 246 0v145"/><ellipse cx="218" cy="218" rx="22" ry="29"/>',
+  },
+  {
+    id: 'juxtaposition', title: 'Juxtaposition and visual rhyme',
+    alt: 'A cyclist passes a painted bicycle on a wall, echoing the circles and forward lean in the mural.',
+    reading: 'The painted bike and the real one echo each other. The space between them lets the viewer discover the pairing rather than seeing one tangled silhouette.',
+    practice: 'Find a mural, poster, reflection, or shape that could pair with a real subject. Frame the fixed element and wait for a gesture or object that makes a readable relationship.',
+    tradeoff: 'Two unrelated subjects are not automatically a juxtaposition. If the link is invisible without explaining it, wait for a stronger match or contrast.',
+    art: `<rect width="480" height="320" fill="#b58b75"/><path d="M0 239h480v81H0z" fill="#918783"/>
+      <path d="M0 46h480M0 72h480M0 214h480M0 268h480" fill="none" stroke="#a97964" stroke-width="3"/>
+      <path d="M43 92h169v114H43z" fill="#d6b69b"/><path d="M211 92v114m10-114v114" stroke="#ae816b" stroke-width="3"/>
+      <g fill="none" stroke-linejoin="round"><g stroke="#855f62" stroke-width="5"><circle cx="86" cy="158" r="22"/><circle cx="168" cy="158" r="22"/><path d="M86 158l23-36 29 36H86l68-27 14 27m-14-27-10-15h14m-49 6-5-9H93"/></g>
+      <g stroke="#354b52" stroke-width="4"><circle cx="302" cy="240" r="22"/><circle cx="384" cy="240" r="22"/><path d="M302 240l23-36 29 36h-52l68-27 14 27m-14-27-10-15h14m-49 6-5-9h-11"/></g></g>
+      <path d="M345 170l-15 23 14 13 7 17-3 15m-11-52 14 13 15-1" fill="none" stroke="#364953" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M345 171l-13 19" stroke="#d3a343" stroke-width="13" stroke-linecap="round"/><circle cx="351" cy="158" r="8" fill="#a9715d"/><path d="M342 154q8-11 18-1l-18 5z" fill="#465759"/>`,
+    marks: '<rect x="52" y="104" width="145" height="88" rx="10"/><rect x="273" y="144" width="141" height="121" rx="10"/><path d="M197 179l79 35"/>',
+  },
+]
 
 // Linear-light tone values for a deliberately simple metering lesson.
 // These are invented teaching scenes, not measurements from photographs.

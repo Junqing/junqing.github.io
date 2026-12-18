@@ -304,6 +304,7 @@ applies only to recipes): `fitPhotoToBox(w, h, maxW, maxH)`, `layoutPhotoModal()
 ### Learn (`learn.js` and `field-notes.js` data; `personal-ui.js` rendering)
 
 - `LEARN_TOPICS` — author-edited array of `{ id, title, subtitle, tags, body, demo?, scenarios? }`. `body` is trusted HTML, not fetched or user-submitted content. Add topics here, not in recipe files or generated `gallery.js`.
+- The Composition lesson uses `COMPOSITION_FRAMES` for fixed-aspect crops of one SVG scene and `COMPOSITION_STUDIES` for original advanced studies with optional guide marks. `initCompositionDemo()` and `initCompositionStudies()` scope interactions to that topic.
 - `getLearnTopics()` combines the lessons with the independent X-E5 and OM-3 guides from `field-notes.js`. The guides share original scene illustrations, not camera settings. The former Notes view is retired; old links canonicalise to Learn, and the wedding case is archived in `gear.js`.
 - `renderLearn()` — native `<details>` disclosure per topic, first topic expanded initially; `learnBuilt` preserves disclosure and demo state across navigation. No sidebar facets or recipe-family picker.
 - `initMultiExposureDemo(topic)` — local canvas drawings of a silhouette and botanical texture, with clean/colored-textured first-frame backgrounds, blend-mode selection, and per-frame exposure controls. Source pixels are retained separately, so changing scenes/exposure never compounds edits. No remote image dependencies.

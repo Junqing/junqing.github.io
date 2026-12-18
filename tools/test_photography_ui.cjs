@@ -102,6 +102,20 @@ test('Composition illustrates four distinct 3:2 frames of one local scene', () =
   assert.match(topic.body, /not changes in camera position or perspective/)
 })
 
+test('Advanced composition studies each have a distinct scene, guide marks and field exercise', () => {
+  const studies = evaluate(load('learn.js'), 'COMPOSITION_STUDIES')
+  assert.deepEqual(Array.from(studies, study => study.id), [
+    'figure-ground', 'layers', 'negative-space', 'visual-weight', 'rhythm', 'diagonals', 'frame-within', 'juxtaposition',
+  ])
+  assert.equal(new Set(studies.map(study => study.art)).size, studies.length)
+  for (const { title, alt, reading, practice, tradeoff, art, marks } of studies) {
+    assert.ok(title && alt && reading && practice && tradeoff)
+    assert.match(art, /<rect width="480" height="320"/)
+    assert.match(marks, /<(?:path|rect|circle|ellipse)\b/)
+    assert.doesNotMatch(art + marks, /https?:|\b(?:href|src)=/)
+  }
+})
+
 test('All four conceptual blend operations and clipping behave as labeled', () => {
   const context = load('personal-ui.js')
   const blend = (a, b, mode) => context.blendExposureValue(a, b, mode)
