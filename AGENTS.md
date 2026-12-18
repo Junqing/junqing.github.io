@@ -4,9 +4,9 @@ This file provides repository guidance to Pi and other coding agents working in 
 
 ## Overview
 
-This is **Jin's personal homepage**, a GitHub Pages site with no build process. It has three top-level sections: **Home** (a landing page introducing the author), **Photography** (Jin's own gallery, gear, custom camera setup, shooting notes, and learning guides), and **Camera Settings** (a recipe explorer for two distinct camera recipe families — **Fujifilm X-Trans** film simulation recipes and **OM System/Olympus** color-wheel recipes from om-recipes.com). Photography and the recipe explorer are two facets of one site, not two products bolted together — see `docs/superpowers/specs/2026-08-12-layout-reorg-design.md` for the rationale.
+This is **Jin's personal homepage**, a GitHub Pages site with no build process. It has three top-level sections: **Home** (a landing page introducing the author), **Photography** (Jin's own gallery, gear, custom camera setup, and learning guides), and **Camera Settings** (a recipe explorer for two distinct camera recipe families — **Fujifilm X-Trans** film simulation recipes and **OM System/Olympus** color-wheel recipes from om-recipes.com). Photography and the recipe explorer are two facets of one site, not two products bolted together — see `docs/superpowers/specs/2026-08-12-layout-reorg-design.md` for the rationale.
 
-The shell lives in `index.html` (served at the site root by GitHub Pages), which loads `styles.css`, five hand-written JS modules (`nav.js`, `recipes-ui.js`, `personal-ui.js`, `om-analysis.js`, `site-ui.js`) plus data files: recipe data in per-generation/family files (`recipes-v.js`, `recipes-om.js`, etc.), personal gear/setup data in `gear.js`, gallery data in `gallery.js`, and author-edited learning topics in `learn.js`. `docs/site-design.md` is the current production design/deployment reference.
+The shell lives in `index.html` (served at the site root by GitHub Pages), which loads `styles.css`, five hand-written JS modules (`nav.js`, `recipes-ui.js`, `personal-ui.js`, `om-analysis.js`, `site-ui.js`) plus data files: recipe data in per-generation/family files (`recipes-v.js`, `recipes-om.js`, etc.), personal gear/setup data in `gear.js`, gallery data in `gallery.js`, and author-edited learning topics in `learn.js` and `field-notes.js`. `docs/site-design.md` is the current production design/deployment reference.
 
 **The two recipe families are architecturally separate and must stay that way.** Fuji recipes (`RECIPES_V/IV/III/II/I`) use a film-simulation-based schema; OM recipes (`RECIPES_OM`) use a 12-point color-wheel schema. They share zero field names by design. Do not merge, cross-reference, or generalize the two schemas — when adding recipe-family-aware code, branch explicitly on `activeGen === 'OM'` rather than trying to unify field access.
 
@@ -44,29 +44,30 @@ The former opt-in editorial redesign is now the main site. `refreshed.html` is o
 
 - **`nav.js`** — owns navigation state (`NAV`) and routing. The only place that knows "where am I". Loaded last because it calls into both realms below.
 - **`recipes-ui.js`** — the Camera Settings realm: recipe grid, keywords, insights, explore, compare, sidebar facets, and the `S`/`T`/`C` filter-and-tool state.
-- **`personal-ui.js`** — the Photography realm: gallery, gear, custom setup, scenario notes, and Learn topic rendering (including the interactive multiple-exposure illustration).
+- **`personal-ui.js`** — the Photography realm: gallery, gear, custom setup, and Learn topic rendering (including interactive guides).
 - **`om-analysis.js`** — OM-specific analysis (see its own section below).
 - **`site-ui.js`** — site presentation: `renderHome()`, page headings (`SITE_VIEW_COPY`, `syncSiteShell()`), light/dark theme (`setSiteTheme()`, `jin-site-theme` localStorage key, legacy `jin-refreshed-theme` accepted), per-route scroll restoration (`prepareSiteNavigation()` / `restoreSiteScroll()`), and `SITE_ASSET_VERSION`. Declarations only; `init()` calls `initSiteUI()`.
 
 Current script load order in `index.html`:
 
 ```html
-<link rel="stylesheet" href="styles.css?v=editorial-8">
+<link rel="stylesheet" href="styles.css?v=editorial-12">
 <!-- … -->
-<script src="recipes-v.js?v=editorial-8"></script>    <!-- only eager recipe data -->
-<script src="om-analysis.js?v=editorial-8"></script>
-<script src="gallery.js?v=editorial-8"></script>
-<script src="learn.js?v=editorial-8"></script>        <!-- author-edited learning topics -->
+<script src="recipes-v.js?v=editorial-12"></script>   <!-- only eager recipe data -->
+<script src="om-analysis.js?v=editorial-12"></script>
+<script src="gallery.js?v=editorial-12"></script>
+<script src="learn.js?v=editorial-12"></script>
+<script src="field-notes.js?v=editorial-12"></script> <!-- camera-specific Learn guides -->
 <script>const $ = id => document.getElementById(id)</script>
-<script src="recipes-ui.js?v=editorial-8"></script>   <!-- realm renderers -->
-<script src="personal-ui.js?v=editorial-8"></script>
-<script src="gear.js?v=editorial-8"></script>
-<script src="site-ui.js?v=editorial-8"></script>
-<script src="nav.js?v=editorial-8"></script>          <!-- router, loaded last -->
+<script src="recipes-ui.js?v=editorial-12"></script>  <!-- realm renderers -->
+<script src="personal-ui.js?v=editorial-12"></script>
+<script src="gear.js?v=editorial-12"></script>
+<script src="site-ui.js?v=editorial-12"></script>
+<script src="nav.js?v=editorial-12"></script>         <!-- router, loaded last -->
 <script> … event wiring, recipe modal, init() … </script>
 ```
 
-**Cache-busting:** every CSS/JS URL carries the same `?v=` revision, and `SITE_ASSET_VERSION` in `site-ui.js` (currently `'editorial-8'`) applies it to lazy family loads. When deploying code changes, bump the constant and all `index.html` asset tags together.
+**Cache-busting:** every CSS/JS URL carries the same `?v=` revision, and `SITE_ASSET_VERSION` in `site-ui.js` applies it to lazy family loads. When deploying code changes, bump the constant and all `index.html` asset tags together.
 
 **Load-order rule:** every module (and the small `const $` block) is *declarations only* — nothing in a module may touch another module's or another script's globals at parse time, only inside function bodies. Anything that actually needs to run at load time (event listeners, `init()`, the initial `applyHash()` call) lives in `index.html`'s trailing inline `<script>`, which runs after all modules have parsed. This is what keeps each module usable as a pure, importable library regardless of `<script>` tag order, and is why `nav.js` — which calls into `recipes-ui.js` and `personal-ui.js` — can safely load after them without those two ever needing to call back into `nav.js` at parse time.
 
@@ -74,7 +75,7 @@ Current script load order in `index.html`:
 - `MY_CAMERAS` / `MY_LENSES` — camera and lens entries with specs and an `image` field pointing to `images/gear/`. Owned cameras: X-M5, X-E5, X70, PEN-F, OM-3. `renderGear()` groups cameras into Fujifilm and OM Systems/Olympus tabs (`.gear-system-tab`) by `system` (`"fuji"` or `"om"`), including fixed-lens bodies such as the X70. Interchangeable lenses are grouped by `mount` (`"X"` or `"M43"`). Image sources are recorded in `images/gear/README.md`.
 - `MY_CUSTOM_SLOTS` — **archived** X-T50 C1–C7 slots (see below). No X-T50 setup tab is shown; kept for scenario-note history. Fuji-only — `recipe_name` must match an X-Trans V recipe.
 - `MY_CUSTOM_SETUPS` — per-camera My Setup data keyed by `MY_CAMERAS[].name` (see below).
-- `MY_SCENARIOS` — Notes view entries rendered by `renderScenarios()`.
+- `MY_SCENARIOS` — archived shooting cases; not rendered.
 - `MY_RECIPES` — currently empty `[]`; reserved for future use
 - `RECIPE_META_PATCHES` — override computed badge labels per recipe. Keys must exactly match `RECIPES[].name`. Supported fields: `warmth_override` (`'warm'|'neutral'|'cool'`), `punch_override` (`'punchy'|'balanced'|'flat'`). Currently empty — add entries here when the formula misfires on a specific recipe. Name-keyed and shared across both recipe families — collision risk between a Fuji and OM recipe sharing an exact name is accepted, not guarded against.
 
@@ -139,7 +140,7 @@ Top-level navigation is driven entirely by `NAV` (`nav.js`), not by DOM inspecti
 | Section | `data-section` | Views (`data-view`) | Subviews (`data-subview`) | Render function(s) |
 |---|---|---|---|---|
 | Home | `home` | — (landing only) | — | `renderHome()` (`site-ui.js`) |
-| Photography | `photography` | Gallery (`gallery`), Gear (`gear`), My Setup (`setup`), Notes (`notes`), Learn (`learn`) | — | `renderGallery()`, `renderGear()`, `renderMyCustomSetup()`, `renderScenarios()`, `renderLearn()` (all `personal-ui.js`, except `renderMyCustomSetup`'s OM delegate `buildOmVisual()` which is in `recipes-ui.js`) |
+| Photography | `photography` | Gallery (`gallery`), Gear (`gear`), My Setup (`setup`), Learn (`learn`) | — | `renderGallery()`, `renderGear()`, `renderMyCustomSetup()`, `renderLearn()` (all `personal-ui.js`, except `renderMyCustomSetup`'s OM delegate `buildOmVisual()` which is in `recipes-ui.js`) |
 | Camera Settings | `camera` | Recipes (`recipes`), Insights (`insights`), Explore (`explore`), Compare (`compare`) | Recipes: list (default)/keywords; Insights: settings (default)/directions/correlations | `renderGrid()`/`renderClouds()`, `renderSettingsGuide()`/`renderDirections()`/`renderCorrelations()`, `initExplore()`, `initCompare()`/`renderCompare()` (all `recipes-ui.js`) |
 
 The family picker (`<select id="gen-select">`) lives in `#site-family-row` inside `.content-sticky`, shown (via `syncSiteShell()`) only when Camera Settings is active — it has no meaning in Photography or Home. It gets its own row on phones.
@@ -160,8 +161,7 @@ Navigation is hash-based, owned entirely by `nav.js`. There is no `pushState`-ba
 #/photography/gallery       Photography ▸ Gallery
 #/photography/gear          Photography ▸ Gear
 #/photography/setup         Photography ▸ My Setup
-#/photography/notes         Photography ▸ Notes
-#/photography/learn         Photography ▸ Learn
+#/photography/learn         Photography ▸ Learn (also accepts old #/photography/notes bookmarks)
 #/camera                    Camera Settings (defaults to Recipes, current family)
 #/camera/recipes            Camera Settings ▸ Recipes
 #/camera/insights           Camera Settings ▸ Insights
@@ -280,7 +280,7 @@ applies only to recipes): `fitPhotoToBox(w, h, maxW, maxH)`, `layoutPhotoModal()
 - `navToHash()` — builds the canonical hash string for the current `NAV` state (the inverse of `applyHash()`'s parsing).
 - `applyNav()` — calls `prepareSiteNavigation()`, toggles `.on` classes on every `[data-section]`/`[data-view]`/`[data-subview]`/`.pane`/`.inner-pane` element to match `NAV`, shows/hides the sidebar (Camera Settings, or Gallery with >1 album) and mobile filter button, syncs facets, re-runs `layoutGallery()` on Gallery, calls `renderCurrentView()`, then `syncSiteShell()` and `restoreSiteScroll()`. The `site-ui.js` hooks are called explicitly; nothing monkey-patches navigation.
 - `renderCurrentView()` — dispatches to `renderHome()` when `NAV.section === 'home'`, otherwise looks up and calls the matching entry in `NAV_RENDER[NAV.view]`.
-- `renderHome()` (`site-ui.js`) — rebuilds the Home landing page (`#pane-home`) on every visit: hero with a cover photo, bio, recent photos from `GALLERY_PHOTOS`, and entry cards with real counts (cameras from `MY_CAMERAS`, recipes from `RECIPE_FAMILIES`, topics from `LEARN_TOPICS`). Degrades gracefully if `gallery.js`/`gear.js`/`learn.js` didn't load.
+- `renderHome()` (`site-ui.js`) — rebuilds the Home landing page (`#pane-home`) on every visit: hero with a cover photo, bio, recent photos from `GALLERY_PHOTOS`, and entry cards with real counts (cameras from `MY_CAMERAS`, recipes from `RECIPE_FAMILIES`, topics from `getLearnTopics()`). Degrades gracefully if `gallery.js`/`gear.js`/`learn.js` didn't load.
 
 ### Recipe cards and modal
 
@@ -300,11 +300,11 @@ applies only to recipes): `fitPhotoToBox(w, h, maxW, maxH)`, `layoutPhotoModal()
 - `renderFujiRecipeSetup()` — X-E5 `fuji-recipes` setup: `recipeSlots` (C1–C4) and `filmSlots` (FS1–FS3) with `buildFujiVisual()` and `fujiImageQualitySettings()`.
 - `customSlotRecipe(name)` — resolves setup recipes from the X-Trans V pool regardless of the active Camera Settings family.
 - `renderCustomSlots()` — renders archived `MY_CUSTOM_SLOTS` with a C1–C7 sub-tab bar (only reached by a `fuji-slots` setup; none is currently configured).
-- `renderScenarios()` — Notes view from `MY_SCENARIOS`.
 
-### Learn (`learn.js` data; `personal-ui.js` rendering)
+### Learn (`learn.js` and `field-notes.js` data; `personal-ui.js` rendering)
 
 - `LEARN_TOPICS` — author-edited array of `{ id, title, subtitle, tags, body, demo?, scenarios? }`. `body` is trusted HTML, not fetched or user-submitted content. Add topics here, not in recipe files or generated `gallery.js`.
+- `getLearnTopics()` combines the lessons with the independent X-E5 and OM-3 guides from `field-notes.js`. The guides share original scene illustrations, not camera settings. The former Notes view is retired; old links canonicalise to Learn, and the wedding case is archived in `gear.js`.
 - `renderLearn()` — native `<details>` disclosure per topic, first topic expanded initially; `learnBuilt` preserves disclosure and demo state across navigation. No sidebar facets or recipe-family picker.
 - `initMultiExposureDemo(topic)` — local canvas drawings of a silhouette and botanical texture, with clean/colored-textured first-frame backgrounds, blend-mode selection, and per-frame exposure controls. Source pixels are retained separately, so changing scenes/exposure never compounds edits. No remote image dependencies.
 - `blendExposureValue(a, b, mode)` — pure conceptual RGB sum/mean/max/min; explicitly not a Fujifilm rendering simulator. The first lesson links the official X-T50/X-M5 manuals for controls and limits.
@@ -359,7 +359,7 @@ applies only to recipes): `fitPhotoToBox(w, h, maxW, maxH)`, `layoutPhotoModal()
 - `"fuji-recipes"` — X-E5. `recipeSlots` and `filmSlots` arrays of `{ id, recipe_name, display_name?, role, notes?, iso_guidance?, exposure_guidance?, extra_source_url? }`, rendered by `renderFujiRecipeSetup()`. Current assignments: C1 Kodak Portra 400 v2, C2 Kodachrome 64, C3 Kodak Gold 200, C4 Pacific Blues; FS1 Reggie's Portra, FS2 Reggies Superia, FS3 Kodak Tri-X 400. These are confirmed personal assignments; displayed numbers are the published recipes, not invented personal tweaks. ISO/compensation are field guidance, not saved settings. Details in `docs/site-design.md` ▸ Current gear and X-E5 recipe setup.
 - `"fuji-slots"` — still supported; delegates to `renderCustomSlots()` (`MY_CUSTOM_SLOTS`). No camera uses it now.
 - `"om-dial"` — PEN-F and OM-3: `modes`/`colorProfiles`/`monoProfiles` rendered by `renderMyCustomSetup()`/`renderSetupCameraPane()` (`personal-ui.js`); each color/mono profile card uses `buildOmVisual()` (`recipes-ui.js`), with a settings table for monochrome filter/grain details. Optional `intro`, `instructions[]`, `source_url`, and `source_label` provide camera-specific guidance. Without them, the existing PEN-F consistency note is used.
-- `"empty"` — placeholder (X-M5 and X70, no custom setup yet)
+- X-M5 and X70 also use `"fuji-recipes"`: the X-M5 lists its confirmed X-Trans V assignments, and the X70 describes the author's FujiMod favourites and features using X-Trans II recipe data where applicable. `"empty"` remains available for cameras without a setup.
 
 The OM-3 has five C modes and four COLOR/four MONO profiles. Its current setup is explicitly a **suggested starter**, not a record of the author's saved camera settings or factory profile values. Keep that distinction until the author supplies actual settings. The PEN-F keeps its separate four-mode/three-color/three-mono setup.
 
@@ -423,7 +423,7 @@ The **Visual / Cheatsheet** toggle (`#header-view-toggle`) lives in the header, 
 - Filter logic lives entirely in `matches(r)` (`recipes-ui.js`).
 - `filtered()` is `() => activeRecipes().filter(matches)` (`recipes-ui.js`) — called fresh on every render.
 - Build-once flags (`galleryBuilt`, `gearBuilt`, `mySetupBuilt`, `scenariosBuilt`, `learnBuilt` in `personal-ui.js`; `settingsBuilt`, `exploreBuilt`, `compareBuilt`, `chartsBuilt` in `recipes-ui.js`; `om*Built` in `om-analysis.js`) prevent re-rendering a view's DOM on every visit; `switchGen()` resets the Camera Settings ones so switching families rebuilds.
-- **User data lives in `gear.js`** (and learning topics in `learn.js`), not in `index.html`.
+- **User data lives in `gear.js`** (and learning topics in `learn.js` and `field-notes.js`), not in `index.html`.
 - Styling lives in `styles.css`; do not add inline `<style>` blocks to `index.html`.
 - Bump `SITE_ASSET_VERSION` and every `index.html` `?v=` tag together when deploying JS/CSS changes.
 - Add page heading copy for a new view to `SITE_VIEW_COPY` (`site-ui.js`).

@@ -1106,9 +1106,8 @@ const MY_CUSTOM_SETUPS = {
 };
 
 
-// ─── SCENARIO CASES ──────────────────────────────────────────
-// Real-world shooting situations with gear + recipe recommendations.
-// Add new entries as you encounter noteworthy scenarios.
+// ─── ARCHIVED SCENARIO CASES ─────────────────────────────────
+// Historical shooting notes retained here; no longer rendered by the site.
 const MY_SCENARIOS = [
   {
     id: "wedding-dk-jul-2026",

@@ -1,12 +1,11 @@
 // Site presentation: Home, page headings, appearance, and scroll restoration.
 // Declarations only; index.html calls initSiteUI() after every module has parsed.
 // Bump this and index.html's ?v= tags together whenever deployed JS/CSS changes.
-const SITE_ASSET_VERSION = 'editorial-9'
+const SITE_ASSET_VERSION = 'editorial-12'
 const SITE_VIEW_COPY = {
   gallery: { title: 'Collected moments.', description: 'A personal photo journal. Places, people, and the light in between.' },
   gear: { title: 'The tools behind the frame.', description: 'The cameras and lenses in my kit. Different tools, the same curiosity.' },
   setup: { title: 'My camera setup.', description: 'Custom slots, shooting modes, and creative profiles — ready when the light is.' },
-  notes: { title: 'Notes from the field.', description: 'Real situations, useful settings, and things to remember for the next shoot.' },
   learn: { title: 'Learn. Try. Repeat.', description: 'Practical field guides and visual experiments. Open a topic and make it your own.' },
   recipes: { title: 'Find your next look.', description: 'Explore film simulations and creative profiles. Filter by feeling, then look at the details.' },
   insights: { title: 'Understand the settings.', description: 'Look beneath a recipe. See the patterns, relationships, and choices that shape a photograph.' },
@@ -27,7 +26,7 @@ function renderHome() {
   const cover = photos.find(photo => photo.w > photo.h) || photos[0]
   const cameraCount = typeof MY_CAMERAS !== 'undefined' ? MY_CAMERAS.length : 0
   const recipeCount = typeof RECIPE_FAMILIES !== 'undefined' ? RECIPE_FAMILIES.reduce((sum, family) => sum + family.count, 0) : 0
-  const topicCount = typeof LEARN_TOPICS !== 'undefined' ? LEARN_TOPICS.length : 0
+  const topicCount = typeof getLearnTopics === 'function' ? getLearnTopics().length : 0
   const frame = cover ? `<img src="${siteEscape(cover.src || cover.thumb)}" alt="Photograph from Jin’s gallery${cover.camera ? ' · ' + siteEscape(cover.camera) : ''}" fetchpriority="high">` : ''
   pane.innerHTML = `
     <section class="site-hero">
@@ -60,7 +59,7 @@ function renderHome() {
       </a>
       <a class="site-index-card" href="#/photography/learn">
         <div class="site-card-top"><span class="site-eyebrow">03 / Field guides</span><span class="site-arrow" aria-hidden="true">↗</span></div>
-        <h2>Keep experimenting.</h2><p>Exposure, metering, and creative techniques. Learn by doing.</p>
+        <h2>Keep experimenting.</h2><p>Exposure, metering, and camera-specific guides to light and colour.</p>
         <div class="site-card-foot">${topicCount} learning topics <span>·</span> Practical &amp; visual</div>
       </a>
     </section>
@@ -79,7 +78,7 @@ function syncSiteShell() {
   const copy = SITE_VIEW_COPY[NAV.view]
   const camera = NAV.section === 'camera'
   const labels = { photography: 'Photography', camera: 'Camera Settings', home: 'Home' }
-  const viewNames = { gallery: 'Gallery', gear: 'Gear', setup: 'My Setup', notes: 'Notes', learn: 'Learn', recipes: 'Recipes', insights: 'Insights', explore: 'Explore', compare: 'Compare' }
+  const viewNames = { gallery: 'Gallery', gear: 'Gear', setup: 'My Setup', learn: 'Learn', recipes: 'Recipes', insights: 'Insights', explore: 'Explore', compare: 'Compare' }
   document.getElementById('site-page-intro').hidden = !copy
   document.getElementById('site-page-kicker').textContent = labels[NAV.section] + (viewNames[NAV.view] ? ' / ' + viewNames[NAV.view] : '')
   document.getElementById('site-page-title').textContent = copy ? copy.title : ''

@@ -33,7 +33,7 @@ const RECIPE_FAMILIES = [
 // section -> its views, first is the default
 const NAV_VIEWS = {
   home:        [],
-  photography: ['gallery', 'gear', 'setup', 'notes', 'learn'],
+  photography: ['gallery', 'gear', 'setup', 'learn'],
   camera:      ['recipes', 'insights', 'explore', 'compare'],
 }
 
@@ -52,7 +52,6 @@ const NAV_RENDER = {
   gallery:  () => renderGallery(),
   gear:     () => renderGear(),
   setup:    () => renderMyCustomSetup(),
-  notes:    () => renderScenarios(),
   learn:    () => renderLearn(),
   explore:  () => initExplore(),
   compare:  () => initCompare(),
@@ -159,13 +158,15 @@ function applyHash() {
   const fam = segs.find(s => s.startsWith('f='))
   const rest = segs.filter(s => !s.startsWith('f='))
   const [section, view, subview] = rest
+  // The camera guides moved from the retired Notes view to Learn.
+  const targetView = section === 'photography' && view === 'notes' ? 'learn' : view
   // Anything we derive here came from the URL, not from a click, so the
   // resulting hash write is a canonicalisation — replace, never push.
   // An absent or unrecognised hash falls back to Home rather than leaving
   // every pane hidden; navigate() validates section/view/subview itself.
   navCanonicalising = true
   try {
-    navigate(section || 'home', view, subview, fam && fam.slice(2))
+    navigate(section || 'home', targetView, subview, fam && fam.slice(2))
   } finally {
     navCanonicalising = false
   }
@@ -189,7 +190,7 @@ function applyNav() {
   // Gallery view keeps its own album-only facet. Both are handled inside
   // syncSidebarFacets() (recipes-ui.js), keyed off NAV.view/activeGen — this
   // just decides whether the sidebar aisle is present at all. Gear/Setup/
-  // Notes/Learn/Home have no facets, so the sidebar (and its mobile toggle) is
+  // Learn/Home have no facets, so the sidebar (and its mobile toggle) is
   // hidden outright rather than showing stale recipe chips next to gear specs.
   const albumCount = typeof GALLERY_ALBUMS !== 'undefined' ? GALLERY_ALBUMS.length : 0
   const sidebarRelevant = NAV.section === 'camera' || (NAV.view === 'gallery' && albumCount > 1)

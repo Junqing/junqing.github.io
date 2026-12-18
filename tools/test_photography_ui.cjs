@@ -26,20 +26,20 @@ function navigationContext() {
     })
     return elements.get(id)
   }
-  const panes = ['home', 'gallery', 'gear', 'setup', 'notes', 'learn', 'recipes'].map(view => element('pane-' + view))
+  const panes = ['home', 'gallery', 'gear', 'setup', 'learn', 'recipes'].map(view => element('pane-' + view))
   context.document = {
     getElementById: element,
     querySelectorAll: selector => selector === '.pane' ? panes : [],
   }
   context.location = { hash: '#/' }
-  context.history = { replaceState(_state, _title, hash) { context.location.hash = hash } }
+  context.history = { replaceState(_state, _title, hash) { context.replacedHash = context.location.hash = hash } }
   context.renderLearn = () => { context.learnRenders = (context.learnRenders || 0) + 1 }
   context.renderGear = () => {}
   return { context, element }
 }
 
 test('Photography data and renderers do not depend on other globals at parse time', () => {
-  for (const file of ['gear.js', 'learn.js', 'personal-ui.js', 'nav.js']) {
+  for (const file of ['gear.js', 'learn.js', 'field-notes.js', 'personal-ui.js', 'nav.js']) {
     assert.doesNotThrow(() => load(file))
   }
 })
@@ -127,6 +127,74 @@ test('Learn has a matching tab, pane, renderer, and relative data script', () =>
   const context = load('nav.js')
   assert.ok(evaluate(context, 'NAV_VIEWS.photography.includes("learn")'))
   assert.equal(evaluate(context, 'typeof NAV_RENDER.learn'), 'function')
+})
+
+test('A retired Notes bookmark is replaced with the Learn hash', () => {
+  const { context, element } = navigationContext()
+  assert.equal(evaluate(context, 'NAV_VIEWS.photography.includes("notes")'), false)
+  context.location.hash = '#/photography/notes'
+  evaluate(context, 'applyHash()')
+  assert.equal(context.replacedHash, '#/photography/learn')
+  assert.equal(element('pane-learn').classList.on, true)
+  assert.equal(context.learnRenders, 1)
+})
+
+test('Learn lists the two separate camera guides with shared, labeled lighting illustrations', () => {
+  const html = source('index.html')
+  assert.doesNotMatch(html, /data-view="notes"|id="pane-notes"/)
+  assert.match(html, /<script src="field-notes\.js(?:\?v=[^"]+)?"><\/script>/)
+  const context = load('learn.js', 'field-notes.js', 'personal-ui.js')
+  const topics = evaluate(context, 'getLearnTopics()')
+  assert.equal(new Set(topics.map(topic => topic.id)).size, topics.length)
+  assert.deepEqual(Array.from(topics.slice(-2), topic => topic.id), ['fuji', 'om'])
+  const studies = evaluate(context, 'FIELD_LIGHT_STUDIES')
+  const [fuji, om] = evaluate(context, '[FUJI_LIGHT_NOTE, OM_LIGHT_NOTE]')
+  assert.notEqual(fuji.id, om.id)
+  for (const note of [fuji, om]) {
+    assert.deepEqual(Array.from(note.scenes, scene => scene.id), Object.keys(studies))
+    for (const scene of note.scenes) {
+      const study = studies[scene.id]
+      const illustration = context.fieldSceneIllustration(scene.id, study, note.id)
+      assert.ok(scene.settings && scene.instinct)
+      assert.ok(illustration.includes(`role="img" aria-label="${study.alt}"`))
+      if (study.palette) assert.ok(illustration.includes(`url(#field-sky-${note.id}-${scene.id})`))
+      assert.doesNotMatch(illustration, /https?:|NaN|undefined/)
+    }
+  }
+  assert.match(fuji.body, /not the C1–C3 or FS1–FS3 settings in My Setup/)
+  assert.match(om.body, /not saved settings, C-bank assignments, or replacements for My Setup/)
+  assert.match(om.body, /12 channels, each from −5 to \+5 on the OM-3/)
+  assert.doesNotMatch(om.scenes.map(scene => scene.settings).join(' '), /DR(?:100|200|400)|FX Blue|Color Chrome/)
+})
+
+test('The teaching tone curve moves highlights and shadows independently without clipping or reversing tones', () => {
+  const { fieldToneValue: value } = load('personal-ui.js')
+  assert.equal(value(0.75, 0, 0), 0.75)
+  assert.ok(value(0.75, -1, 0) < 0.75)
+  assert.ok(value(0.75, 1, 0) > 0.75)
+  assert.equal(value(0.25, -1, 0), 0.25)
+  assert.ok(value(0.25, 0, 1) < 0.25)
+  assert.ok(value(0.25, 0, -1) > 0.25)
+  assert.equal(value(0.75, 0, 1), 0.75)
+  for (const h of [-2, 4]) for (const s of [-2, 4]) {
+    for (const anchor of [0, 0.5, 1]) assert.equal(value(anchor, h, s), anchor)
+    for (let i = 1; i <= 100; i++) assert.ok(value(i / 100, h, s) > value((i - 1) / 100, h, s))
+  }
+})
+
+test('OM-3 tone model raises positive shadows and midtones without reversing brightness', () => {
+  const { fieldOmToneValue: value } = load('personal-ui.js')
+  assert.ok(value(0.25, 0, 1, 0) > 0.25)
+  assert.ok(value(0.25, 0, -1, 0) < 0.25)
+  assert.ok(value(0.5, 0, 0, 1) > 0.5)
+  assert.equal(value(0.25, 0, 0, 1), 0.25)
+  assert.equal(value(0.75, 0, 0, 1), 0.75)
+  assert.ok(value(0.75, -1, 0, 0) < 0.75)
+  for (const h of [-3, 3]) for (const s of [-3, 3]) for (const m of [-3, 3]) {
+    assert.equal(value(0, h, s, m), 0)
+    assert.equal(value(1, h, s, m), 1)
+    for (let i = 1; i <= 100; i++) assert.ok(value(i / 100, h, s, m) > value((i - 1) / 100, h, s, m))
+  }
 })
 
 test('Missing personal data degrades gracefully', () => {

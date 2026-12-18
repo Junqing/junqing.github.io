@@ -19,7 +19,8 @@ so lazy recipe loading and the shared data files behave as they do on GitHub Pag
 - `site-ui.js` — Home, page headings, theme and scroll restoration
 - `nav.js` — hash-based routing
 - `personal-ui.js` / `recipes-ui.js` / `om-analysis.js` — functional renderers
-- `gear.js` — editable personal gear and setup data
+- `gear.js` — editable personal gear and setups; also holds the archived shooting case
+- `field-notes.js` — separate X-E5 and OM-3 field guides with shared lighting illustrations for Photography → Learn
 - `learn.js` — learning guides and exposure scenarios
 - `gallery.js` — generated gallery manifest; never hand-edit
 
